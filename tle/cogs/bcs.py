@@ -6,6 +6,7 @@ import selfcord
 from discord.ext import commands, tasks
 from tle.constants import TLE_ADMIN, TLE_MODERATOR
 
+GIFT_ROLE = environ.get('GIFT_ROLE', 'Gifter')
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
@@ -33,7 +34,7 @@ class BCS(commands.Cog):
         # await message
         await message.reply(f"**Hi {ctx.author.mention}**")
     
-    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='setrep but with bot')
     async def gift(self, ctx, member: discord.Member, amount: int):
         """Gives a member a certain amount of rep"""
