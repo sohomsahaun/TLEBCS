@@ -35,7 +35,7 @@ class VjudgeDbConn:
         SELECT handle FROM users
         WHERE id = ?
         """, (id,))
-        return self.cursor.fetchone()
+        return self.cursor.fetchone()[0]
     
     def get_all_vjudge_users(self):
         self.cursor.execute("""
@@ -48,7 +48,7 @@ class VjudgeDbConn:
         SELECT id FROM users
         WHERE handle = ?
         """, (handle,))
-        return self.cursor.fetchone()
+        return self.cursor.fetchone()[0]
     
     def remove_vjudge_user(self, id):
         self.cursor.execute("""
