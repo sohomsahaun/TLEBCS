@@ -101,7 +101,8 @@ class BCS(commands.Cog):
         
         user = await ctx.guild.fetch_member(user_id)
         await ctx.send(f"**`{handle}`'s discord id is {user.mention}**")
-        
+    
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     @vjudge.command(brief='set vjudge handle for user')
     async def set_handle(self, ctx, member: discord.Member, handle: str):
         user = vjudge_db.get_vjudge_user(member.id)
