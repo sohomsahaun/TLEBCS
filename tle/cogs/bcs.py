@@ -4,17 +4,26 @@ import asyncio
 import discord
 import selfcord
 from discord.ext import commands, tasks
+
 from tle.constants import TLE_ADMIN, TLE_MODERATOR
+
+import tle.util.db
 
 GIFT_ROLE = environ.get('GIFT_ROLE', 'Gifter')
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
 
+
+vjudge_db = None
+
+
 class BCS(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.selfbot = selfcord.Client()
+        global vjudge_db
+        vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
     
     @commands.Cog.listener()
     async def on_ready(self):
@@ -59,6 +68,48 @@ class BCS(commands.Cog):
         
         await channel.send(f"-setrep {member.mention} {bytecoins + amount}")
         await ctx.send(f"**{member.mention} has been given {amount} bytecoins and now has {bytecoins + amount} bytecoins**")
-     
+    
+    @commands.group(brief='Vjudge commands', invoke_without_command=True)
+    async def vjudge(self, ctx):
+        await ctx.send_help(ctx.command)
+        
+    @vjudge.command(brief='identify vjudge handle')
+    async def identify(self, ctx, handle: str):
+        user = vjudge_db.get_vjudge_user(ctx.author.id)
+        if user is not None:
+            await ctx.send(f"**Your vjudge handle is already set to `{user[1]}`**\nContact Admin to change your handle")
+            return
+        
+        vjudge_db.add_vjudge_user(ctx.author.id, handle)
+        await ctx.send(f"**{ctx.author.mention} your vjudge handle has been set to `{handle}`**")
+        
+    @vjudge.command(brief='get vjudge handle')
+    async def get_handle(self, ctx, member: discord.Member):
+        user = vjudge_db.get_vjudge_handle_from_id(member.id)
+        if user is None:
+            await ctx.send(f"**Vjudge handle not set for {member.mention}**")
+            return
+        
+        await ctx.send(f"**{member.mention}'s vjudge handle is `{user}`**")
+        
+    @vjudge.command(brief='get discord id from vjudge handle')
+    async def get_id(self, ctx, handle: str):
+        user_id = vjudge_db.get_id_from_vjudge_handle(handle)
+        if user_id is None:
+            await ctx.send(f"**Vjudge handle `{handle}` not found**")
+            return
+        
+        user = await ctx.guild.fetch_member(user_id)
+        await ctx.send(f"**`{handle}`'s discord id is {user.mention}**")
+        
+    @vjudge.command(brief='set vjudge handle for user')
+    async def set_handle(self, ctx, member: discord.Member, handle: str):
+        user = vjudge_db.get_vjudge_user(member.id)
+        if user is not None:
+            vjudge_db.remove_vjudge_user(member.id)
+        
+        vjudge_db.add_vjudge_user(member.id, handle)
+        await ctx.send(f"**{member.mention}'s vjudge handle has been set to `{handle}`**")
+    
 def setup(bot):
     bot.add_cog(BCS(bot))
