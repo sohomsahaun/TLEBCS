@@ -80,6 +80,11 @@ class BCS(commands.Cog):
             await ctx.send(f"**Your vjudge handle is already set to `{user[1]}`**\nContact Admin to change your handle")
             return
         
+        other_user = vjudge_db.get_id_from_handle(handle)
+        if other_user is not None:
+            await ctx.send(f"**The handle `{handle}` is already taken by {bot.get_user(other_user[0])}**")
+            return
+        
         vjudge_db.add_vjudge_user(ctx.author.id, handle)
         await ctx.send(f"**{ctx.author.mention} your vjudge handle has been set to `{handle}`**")
         
@@ -106,11 +111,28 @@ class BCS(commands.Cog):
     @vjudge.command(brief='set vjudge handle for user')
     async def set_handle(self, ctx, member: discord.Member, handle: str):
         user = vjudge_db.get_vjudge_user(member.id)
+        
+        other_user = vjudge_db.get_id_from_handle(handle)
+        if other_user is not None and other_user[0] != member.id:
+            await ctx.send(f"**The handle `{handle}` is already taken by {bot.get_user(other_user[0])}**")
+            return
+        
         if user is not None:
             vjudge_db.remove_vjudge_user(member.id)
         
         vjudge_db.add_vjudge_user(member.id, handle)
         await ctx.send(f"**{member.mention}'s vjudge handle has been set to `{handle}`**")
+    
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
+    @vjudge.command(brief='remove vjudge handle for user')
+    async def remove_handle(self, ctx, member: discord.Member):
+        user = vjudge_db.get_vjudge_user(member.id)
+        if user is None:
+            await ctx.send(f"**Vjudge handle not set for {member.mention}**")
+            return
+        
+        vjudge_db.remove_vjudge_user(member.id)
+        await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
     
 def setup(bot):
     bot.add_cog(BCS(bot))
