@@ -80,7 +80,7 @@ class BCS(commands.Cog):
             await ctx.send(f"**Your vjudge handle is already set to `{user[1]}`**\nContact Admin to change your handle")
             return
         
-        other_user = vjudge_db.get_id_from_handle(handle)
+        other_user = vjudge_db.get_id_from_vjudge_handle(handle)
         if other_user is not None:
             await ctx.send(f"**The handle `{handle}` is already taken by {bot.get_user(other_user[0])}**")
             return
@@ -112,7 +112,7 @@ class BCS(commands.Cog):
     async def set_handle(self, ctx, member: discord.Member, handle: str):
         user = vjudge_db.get_vjudge_user(member.id)
         
-        other_user = vjudge_db.get_id_from_handle(handle)
+        other_user = vjudge_db.get_id_from_vjudge_handle(handle)
         if other_user is not None and other_user[0] != member.id:
             await ctx.send(f"**The handle `{handle}` is already taken by {bot.get_user(other_user[0])}**")
             return
