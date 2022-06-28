@@ -47,6 +47,11 @@ class BCS(commands.Cog):
     @bcs.command(brief='setrep but with bot')
     async def gift(self, ctx, member: discord.Member, amount: int):
         """Gives a member a certain amount of rep"""
+        
+        if abs(amount) > 100:
+            await ctx.send(f"amount must be an integer in range [-100, 100]")
+            return
+        
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
         await channel.send(f"-rep {member.mention}")
@@ -63,6 +68,10 @@ class BCS(commands.Cog):
         bytecoins = int(res[3].strip())
         try: rank = int(res[5].strip())
         except: rank = -1
+        
+        if -amount > bytecoins:
+            await ctx.send(f"{member} has only {bytecoins} bytecoins")
+            return
         
         # print(name, bytecoins, rank)
         
