@@ -82,7 +82,7 @@ class BCS(commands.Cog):
         
         other_user = vjudge_db.get_id_from_vjudge_handle(handle)
         if other_user is not None:
-            await ctx.send(f"**The handle `{handle}` is already taken by {bot.get_user(other_user[0])}**")
+            await ctx.send(f"**The handle `{handle}` is already taken by {self.bot.get_user(other_user[0])}**")
             return
         
         vjudge_db.add_vjudge_user(ctx.author.id, handle)
@@ -114,7 +114,7 @@ class BCS(commands.Cog):
         
         other_user = vjudge_db.get_id_from_vjudge_handle(handle)
         if other_user is not None and other_user != member.id:
-            await ctx.send(f"**The handle `{handle}` is already taken by {bot.get_user(other_user[0])}**")
+            await ctx.send(f"**The handle `{handle}` is already taken by {self.bot.get_user(other_user[0])}**")
             return
         
         if user is not None:
