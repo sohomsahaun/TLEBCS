@@ -49,6 +49,7 @@ class BCS(commands.Cog):
             pass
         ctx2 = EmptyContext()
         ctx2.channel = ctx.channel
+        ctx2.guild = ctx.guild
         
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
