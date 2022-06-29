@@ -43,6 +43,16 @@ class BCS(commands.Cog):
         # await message
         await message.reply(f"**Hi {ctx.author.mention}**")
     
+    @bcs.command(brief='ranklist')
+    async def ranklist(self, ctx, contest_id: int):
+        class EmptyContext:
+            pass
+        ctx = EmptyContext()
+        ctx.channel = channel
+        
+        cmd = self.bot.get_command('ranklist')
+        await cmd.__call__(ctx, contest_id)
+    
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='setrep but with bot')
     async def gift(self, ctx, member: discord.Member, amount: int):
@@ -142,6 +152,6 @@ class BCS(commands.Cog):
         
         vjudge_db.remove_vjudge_user(member.id)
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
-    
+        
 def setup(bot):
     bot.add_cog(BCS(bot))
