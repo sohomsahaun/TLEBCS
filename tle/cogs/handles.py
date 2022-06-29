@@ -312,6 +312,15 @@ class Handles(commands.Cog):
                     embeds = self._make_rankup_embeds(guild, contest, change_by_handle)
                     for embed in embeds:
                         await channel.send(embed=embed)
+                        
+                    class EmptyContext:
+                        pass
+                    ctx = EmptyContext()
+                    ctx.channel = channel
+                    ctx.guild = channel.guild
+                    
+                    cmd = self.bot.get_command('ranklist')
+                    await cmd.__call__(ctx, contest.id)
 
         await asyncio.gather(*(update_for_guild(guild) for guild in self.bot.guilds),
                              return_exceptions=True)
