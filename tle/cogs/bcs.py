@@ -76,6 +76,8 @@ class BCS(commands.Cog):
         bytecoins = int(res[3].strip())
         role = await self._get_role(bytecoins)
         
+        await member.remove_roles(*role_map.values())
+        
         if role == None: return
         try: 
             await member.add_roles(role)
