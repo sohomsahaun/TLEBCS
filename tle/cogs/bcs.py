@@ -9,14 +9,14 @@ from tle.constants import TLE_ADMIN, TLE_MODERATOR
 
 import tle.util.db
 
+GUILD_ID = int(environ.get('GUILD_ID'))
 GIFT_ROLE = environ.get('GIFT_ROLE', 'Gifter')
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
 
-
+role_map = {}
 vjudge_db = None
-
 
 class BCS(commands.Cog):
     def __init__(self, bot):
@@ -25,11 +25,57 @@ class BCS(commands.Cog):
         global vjudge_db
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
     
+    async def _init_roles(self):
+        guild = self.bot.get_guild(GUILD_ID)
+        roles = await guild.fetch_roles()
+        
+        # - Elon Musk (if you have >= 2000 bytecoins)
+        # - Jeff Bezos (>= 1000 bytecoins)
+        # - Bill Gates (>= 500 bytecoins)
+        # - Mark Zuckerberg (>= 250 bytecoins)
+        # - Warren Buffett (>= 100 bytecoins)        
+        for role in roles:
+            if role.name.startswith('Warren Buffet'): role_map[100] = role
+            if role.name.startswith('Mark Zuckerberg'): role_map[250] = role
+            if role.name.startswith('Bill Gates'): role_map[500] = role
+            if role.name.startswith('Jeff Bezos'): role_map[1000] = role
+            if role.name.startswith('Elon Musk'): role_map[2000] = role
+            
+    async def _get_role(self, bytecoins: int):
+        role = None
+        for key in role_map:
+            if bytecoins >= key:
+                role = role_map[key]
+        return role
+    
     @commands.Cog.listener()
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
         await self.selfbot.wait_until_ready()
-        print(self.selfbot.user.name)        
+        print(self.selfbot.user.name)     
+        await self._init_roles()
+        await asyncio.sleep(10)
+        self.update_roles.start()
+    
+    @tasks.loop(hours=1)
+    async def update_roles(self):
+        await self.bot.wait_until_ready()
+        
+        print("Updating bytecoin roles...")
+        
+        guild = self.bot.get_guild(GUILD_ID)
+        members = await guild.fetch_members()
+        
+        for member in members:
+            await member.remove_roles(*role_map.values())
+            
+            bytecoins = await self._get_user_bytecoins(member)
+            role = await self._get_role(bytecoins)
+            
+            await member.add_roles(role)
+            
+        print("Bytecoin roles updated...")
+            
     
     @commands.group(brief='BCS commands', invoke_without_command=True)
     async def bcs(self, ctx):
@@ -54,15 +100,7 @@ class BCS(commands.Cog):
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
     
-    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
-    @bcs.command(brief='setrep but with bot')
-    async def gift(self, ctx, member: discord.Member, amount: int):
-        """Gives a member a certain amount of rep"""
-        
-        if abs(amount) > 100:
-            await ctx.send(f"amount must be an integer in range [-100, 100]")
-            return
-        
+    async def _get_user_bytecoins(self, member: discord.Member):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
         await channel.send(f"-rep {member.mention}")
@@ -75,10 +113,19 @@ class BCS(commands.Cog):
         msg = await self.bot.wait_for('message', check=check)
         
         res = msg.content.split("**")
-        name = res[1].strip()
         bytecoins = int(res[3].strip())
-        try: rank = int(res[5].strip())
-        except: rank = -1
+        return bytecoins
+    
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
+    @bcs.command(brief='setrep but with bot')
+    async def gift(self, ctx, member: discord.Member, amount: int):
+        """Gives a member a certain amount of rep"""
+        
+        if abs(amount) > 100:
+            await ctx.send(f"amount must be an integer in range [-100, 100]")
+            return
+        
+        bytecoins = _get_user_bytecoins(member)
         
         if -amount > bytecoins:
             await ctx.send(f"{member} has only {bytecoins} bytecoins")
