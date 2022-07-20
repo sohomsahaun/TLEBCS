@@ -40,6 +40,9 @@ class BCS(commands.Cog):
             if role.name.startswith('Bill Gates'): role_map[500] = role
             if role.name.startswith('Jeff Bezos'): role_map[1000] = role
             if role.name.startswith('Elon Musk'): role_map[2000] = role
+        
+        for key in sorted(role_map.keys()):
+            print(f"{key}: {role_map[key]}")
             
     async def _get_role(self, bytecoins: int):
         role = None
@@ -72,7 +75,9 @@ class BCS(commands.Cog):
             bytecoins = await self._get_user_bytecoins(member)
             role = await self._get_role(bytecoins)
             
-            await member.add_roles(role)
+            if role == None: continue
+            try: await member.add_roles(role)
+            except Exception as e: print(e)
             
         print("Bytecoin roles updated...")
             
