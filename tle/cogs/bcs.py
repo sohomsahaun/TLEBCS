@@ -27,7 +27,7 @@ class BCS(commands.Cog):
     
     async def _init_roles(self):
         guild = self.bot.get_guild(GUILD_ID)
-        roles = await guild.fetch_roles()
+        roles = await guild.fetch_roles().flatten()
         
         # - Elon Musk (if you have >= 2000 bytecoins)
         # - Jeff Bezos (>= 1000 bytecoins)
