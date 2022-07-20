@@ -75,7 +75,9 @@ class BCS(commands.Cog):
         
         bytecoins = int(res[3].strip())
         role = await self._get_role(bytecoins)
-            
+        
+        print(str(member), bytecoins, role)
+        
         if role == None: return
         try: 
             await member.add_roles(role)
@@ -142,6 +144,7 @@ class BCS(commands.Cog):
         
         await channel.send(f"-setrep {member.mention} {bytecoins + amount}")
         await ctx.send(f"**{member.mention} has been given {amount} bytecoins and now has {bytecoins + amount} bytecoins**")
+        await self._get_user_bytecoins(member)
     
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
     async def vjudge(self, ctx):
