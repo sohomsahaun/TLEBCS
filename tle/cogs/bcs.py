@@ -58,6 +58,7 @@ class BCS(commands.Cog):
         print(self.selfbot.user.name)     
         await self._init_roles()
         await asyncio.sleep(10)
+        guild = self.bot.get_guild(GUILD_ID)
         await guild.fetch_members().flatten()
     
     @commands.Cog.listener()
