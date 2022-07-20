@@ -48,8 +48,8 @@ class BCS(commands.Cog):
         role = None
         for key in role_map:
             if bytecoins >= key:
-                print(key, bytecoins, role_map[key])
                 role = role_map[key]
+                break
         return role
     
     @commands.Cog.listener()
@@ -66,7 +66,6 @@ class BCS(commands.Cog):
     async def on_message(self, message):
         # Message from YAGPDB
         if message.author.id != 204255221017214977: return
-        
         if not message.content.startswith("**"): return
         
         res = message.content.split("**")
@@ -76,8 +75,6 @@ class BCS(commands.Cog):
         
         bytecoins = int(res[3].strip())
         role = await self._get_role(bytecoins)
-        
-        print(str(member), bytecoins, role)
         
         if role == None: return
         try: 
