@@ -69,6 +69,7 @@ class BCS(commands.Cog):
         
         res = message.content.split("**")
         
+        guild = self.bot.get_guild(GUILD_ID)
         member = discord.utils.get(guild.members, name=res[1].strip())
         
         bytecoins = int(res[3].strip())
