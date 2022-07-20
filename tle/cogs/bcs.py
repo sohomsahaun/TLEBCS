@@ -138,6 +138,7 @@ class BCS(commands.Cog):
             return
         
         # print(name, bytecoins, rank)
+        channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
         await channel.send(f"-setrep {member.mention} {bytecoins + amount}")
         await ctx.send(f"**{member.mention} has been given {amount} bytecoins and now has {bytecoins + amount} bytecoins**")
