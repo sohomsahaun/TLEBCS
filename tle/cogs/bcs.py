@@ -48,6 +48,7 @@ class BCS(commands.Cog):
         role = None
         for key in role_map:
             if bytecoins >= key:
+                print(key, bytecoins, role_map[key])
                 role = role_map[key]
         return role
     
