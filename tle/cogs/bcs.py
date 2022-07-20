@@ -106,7 +106,7 @@ class BCS(commands.Cog):
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
     
-    async def   _get_user_bytecoins(self, member: discord.Member):
+    async def _get_user_bytecoins(self, member: discord.Member):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
         await channel.send(f"-rep {member.mention}")
@@ -131,7 +131,7 @@ class BCS(commands.Cog):
             await ctx.send(f"amount must be an integer in range [-100, 100]")
             return
         
-        bytecoins = _get_user_bytecoins(member)
+        bytecoins = await self._get_user_bytecoins(member)
         
         if -amount > bytecoins:
             await ctx.send(f"{member} has only {bytecoins} bytecoins")
