@@ -58,7 +58,7 @@ class BCS(commands.Cog):
         print(self.selfbot.user.name)     
         await self._init_roles()
         await asyncio.sleep(10)
-        self.update_roles.start()
+        # self.update_roles.start()
     
     @tasks.loop(hours=1)
     async def update_roles(self):
@@ -80,7 +80,17 @@ class BCS(commands.Cog):
             except Exception as e: print(e)
             
         print("Bytecoin roles updated...")
-            
+    
+    @commands.Cog.listener()
+    async def on_message(self, message):
+        # Message from YAGPDB
+        if message.author.id != 204255221017214977: return
+        
+        if not message.content.startswith("**"): return
+        
+        res = message.content.split("**")
+        print(message.content)
+        print(res)
     
     @commands.group(brief='BCS commands', invoke_without_command=True)
     async def bcs(self, ctx):
@@ -105,7 +115,7 @@ class BCS(commands.Cog):
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
     
-    async def _get_user_bytecoins(self, member: discord.Member):
+    async def   _get_user_bytecoins(self, member: discord.Member):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
         await channel.send(f"-rep {member.mention}")
