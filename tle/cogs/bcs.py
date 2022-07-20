@@ -1,6 +1,5 @@
 from os import environ
 
-import logging
 import asyncio
 import discord
 import selfcord
@@ -55,7 +54,7 @@ class BCS(commands.Cog):
     
     @commands.Cog.listener()
     async def on_ready(self):
-        asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN, log_level=logging.DEBUG))
+        asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
         await self.selfbot.wait_until_ready()
         print(self.selfbot.user.name)     
         await self._init_roles()
