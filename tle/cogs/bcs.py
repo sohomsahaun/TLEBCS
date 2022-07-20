@@ -58,28 +58,7 @@ class BCS(commands.Cog):
         print(self.selfbot.user.name)     
         await self._init_roles()
         await asyncio.sleep(10)
-        # self.update_roles.start()
-    
-    @tasks.loop(hours=1)
-    async def update_roles(self):
-        await self.bot.wait_until_ready()
-        
-        print("Updating bytecoin roles...")
-        
-        guild = self.bot.get_guild(GUILD_ID)
-        members = await guild.fetch_members().flatten()
-        
-        for member in members:
-            await member.remove_roles(*role_map.values())
-            
-            bytecoins = await self._get_user_bytecoins(member)
-            role = await self._get_role(bytecoins)
-            
-            if role == None: continue
-            try: await member.add_roles(role)
-            except Exception as e: print(e)
-            
-        print("Bytecoin roles updated...")
+        await guild.fetch_members().flatten()
     
     @commands.Cog.listener()
     async def on_message(self, message):
@@ -89,8 +68,18 @@ class BCS(commands.Cog):
         if not message.content.startswith("**"): return
         
         res = message.content.split("**")
-        print(message.content)
-        print(res)
+        
+        member = discord.utils.get(guild.members, name=res[1].strip())
+        
+        bytecoins = int(res[3].strip())
+        role = await self._get_role(bytecoins)
+            
+        if role == None: return
+        try: 
+            await member.add_roles(role)
+            print("Bytecoin role updated for", str(member))
+        except Exception as e: print(e)
+        
     
     @commands.group(brief='BCS commands', invoke_without_command=True)
     async def bcs(self, ctx):
