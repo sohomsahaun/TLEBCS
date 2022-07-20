@@ -27,7 +27,7 @@ class BCS(commands.Cog):
     
     async def _init_roles(self):
         guild = self.bot.get_guild(GUILD_ID)
-        roles = await guild.fetch_roles().flatten()
+        roles = await guild.fetch_roles()
         
         # - Elon Musk (if you have >= 2000 bytecoins)
         # - Jeff Bezos (>= 1000 bytecoins)
@@ -64,7 +64,7 @@ class BCS(commands.Cog):
         print("Updating bytecoin roles...")
         
         guild = self.bot.get_guild(GUILD_ID)
-        members = await guild.fetch_members()
+        members = await guild.fetch_members().flatten()
         
         for member in members:
             await member.remove_roles(*role_map.values())
