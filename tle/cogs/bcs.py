@@ -74,10 +74,10 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         member = discord.utils.get(guild.members, name=res[1].strip())
         
-        last_role = None
+        last_roles = [None]
         for role in member.roles:
             if role in role_map.values():
-                last_role = role
+                last_roles.append(role)
         
         bytecoins = int(res[3].strip())
         role = await self._get_role(bytecoins)
@@ -89,7 +89,7 @@ class BCS(commands.Cog):
             await member.add_roles(role)
             print("Bytecoin role updated for", str(member))
             
-            if last_role == role: return
+            if role in last_roles: return
             
             channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
             gang = role.name.split('(')[1].split(')')[0]
