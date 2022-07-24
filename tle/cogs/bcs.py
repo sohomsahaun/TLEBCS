@@ -17,6 +17,7 @@ MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
 
 role_map = {}
+last_role = {}
 vjudge_db = None
 
 class BCS(commands.Cog):
@@ -61,7 +62,18 @@ class BCS(commands.Cog):
         await self._init_roles()
         await asyncio.sleep(10)
         guild = self.bot.get_guild(GUILD_ID)
-        await guild.fetch_members().flatten()
+        members = await guild.fetch_members().flatten()
+        
+        for member in members:
+            if member.bot: continue
+            
+            now_role = None
+            for role in member.roles:
+                if role in role_map.values():
+                    now_role = role
+                    break
+            if now_role is not None:
+                last_role[member.id] = now_role
     
     @commands.Cog.listener()
     async def on_message(self, message):
@@ -74,11 +86,6 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         member = discord.utils.get(guild.members, name=res[1].strip())
         
-        last_roles = [None]
-        for role in member.roles:
-            if role in role_map.values():
-                last_roles.append(role)
-        
         bytecoins = int(res[3].strip())
         role = await self._get_role(bytecoins)
         
@@ -89,7 +96,9 @@ class BCS(commands.Cog):
             await member.add_roles(role)
             print("Bytecoin role updated for", str(member))
             
-            if role in last_roles: return
+            if member.id in last_role and last_role[member.id] == role: return
+            
+            last_role[member.id] = role
             
             channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
             gang = role.name.split('(')[1].split(')')[0]
