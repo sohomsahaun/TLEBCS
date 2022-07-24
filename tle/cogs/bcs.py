@@ -74,6 +74,11 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         member = discord.utils.get(guild.members, name=res[1].strip())
         
+        last_role = None
+        for role in member.roles:
+            if role in role_map.values():
+                last_role = role
+        
         bytecoins = int(res[3].strip())
         role = await self._get_role(bytecoins)
         
@@ -82,11 +87,14 @@ class BCS(commands.Cog):
         if role == None: return
         try: 
             await member.add_roles(role)
+            print("Bytecoin role updated for", str(member))
+            
+            if last_role == role: return
+            
             channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
             gang = role.name.split('(')[1].split(')')[0]
             text = f"Congratulations to {member.mention} for joining the {gang} and claiming the {role.mention} role. {str(member)}'s current bytecoins are {bytecoins}."
             await channel.send(text)
-            print("Bytecoin role updated for", str(member))
         except Exception as e: print(e)
         
     
