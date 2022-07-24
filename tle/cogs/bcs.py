@@ -11,9 +11,10 @@ import tle.util.db
 
 GUILD_ID = int(environ.get('GUILD_ID'))
 GIFT_ROLE = environ.get('GIFT_ROLE', 'Gifter')
-MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
+MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
+BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
 
 role_map = {}
 vjudge_db = None
@@ -81,6 +82,10 @@ class BCS(commands.Cog):
         if role == None: return
         try: 
             await member.add_roles(role)
+            channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
+            gang = role.name.split('(')[1].split(')')[0]
+            text = f"Congratulations to {member.mention} for joining the {gang} and claiming the {role.mention} role. {str(member)}'s current bytecoins are {bytecoins}."
+            await channel.send(text)
             print("Bytecoin role updated for", str(member))
         except Exception as e: print(e)
         
