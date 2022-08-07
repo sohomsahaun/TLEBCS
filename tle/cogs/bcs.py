@@ -147,7 +147,7 @@ class BCS(commands.Cog):
         url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}'
         res = requests.get(url).json()
         
-        coders = cf_common.user_db.get_handles_for_guild(guild.id)
+        coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
         handle_to_id = {}
         
         for coder in coders:
