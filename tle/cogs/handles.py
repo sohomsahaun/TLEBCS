@@ -323,7 +323,7 @@ class Handles(commands.Cog):
                     await cmd.__call__(ctx, contest.id)
                     
                     cmd2 = self.bot.get_command('contest_update')
-                    await cmd2.__call__(None, contest)
+                    await cmd2.__call__(None, contest.id, contest.name)
                     
                     
 

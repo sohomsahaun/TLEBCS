@@ -143,8 +143,8 @@ class BCS(commands.Cog):
     
     @commands.has_role('Bot Mod')
     @bcs.command(brief='Gift bytecoins to top 3')
-    async def contest_update(self, ctx, contest):
-        url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest.id}'
+    async def contest_update(self, ctx, contest_id, contest_name):
+        url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}'
         res = requests.get(url).json()
         
         coders = cf_common.user_db.get_handles_for_guild(guild.id)
@@ -158,7 +158,7 @@ class BCS(commands.Cog):
             if coder['handle'] not in handle_to_id: continue
             participated.append(handle_to_id[coder['handle']])
         
-        title = f"Top 3 - {contest.name} - {contest.id}"
+        title = f"Top 3 - {contest_name} - {contest_id}"
         
         add_bytecoins = [30, 20, 10]
         description = ""
