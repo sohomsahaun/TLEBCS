@@ -164,11 +164,11 @@ class BCS(commands.Cog):
         description = ""
         for i in range(3):
             if i >= len(participated): break
-            now = f"{i+1}. {self.bot.get_user(participated[i])}"
-            now += f" => **+{add_bytecoins[i]}**\n"
+            now = f"{i+1}. {self.bot.get_user(participated[i]).mention}"
+            now += f" => **+{add_bytecoins[i]} bytecoins**\n"
             description += now
         
-        description += "\nCongratulations to you all!"
+        description += "\n**Congratulations** to you all!"
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
         channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
