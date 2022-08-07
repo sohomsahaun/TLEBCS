@@ -321,6 +321,11 @@ class Handles(commands.Cog):
                     
                     cmd = self.bot.get_command('ranklist')
                     await cmd.__call__(ctx, contest.id)
+                    
+                    cmd2 = self.bot.get_command('contest_update')
+                    await cmd2.__call__(None, contest)
+                    
+                    
 
         await asyncio.gather(*(update_for_guild(guild) for guild in self.bot.guilds),
                              return_exceptions=True)

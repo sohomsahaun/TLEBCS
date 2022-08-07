@@ -1,10 +1,12 @@
 from os import environ
 
+import requests
 import asyncio
 import discord
 import selfcord
 from discord.ext import commands, tasks
 
+from tle.util import codeforces_common as cf_common
 from tle.constants import TLE_ADMIN, TLE_MODERATOR
 
 import tle.util.db
@@ -77,6 +79,15 @@ class BCS(commands.Cog):
     
     @commands.Cog.listener()
     async def on_message(self, message):
+        if message.content.startswith('-setrep') or message.content.startswith('-giverep'):
+            user_id = message.content.split(' ')[1]
+            user_id = int(user_id.strip('<@!>'))
+            
+            user = self.bot.get_user(user_id)
+            await asyncio.sleep(2)
+            await self._get_user_bytecoins(user)
+            return
+        
         # Message from YAGPDB
         if message.author.id != 204255221017214977: return
         if not message.content.startswith("**"): return
@@ -129,6 +140,40 @@ class BCS(commands.Cog):
         
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
+    
+    @commands.has_role('Bot Mod')
+    @bcs.command(brief='Gift bytecoins to top 3')
+    async def contest_update(self, ctx, contest):
+        url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest.id}'
+        res = requests.get(url).json()
+        
+        coders = cf_common.user_db.get_handles_for_guild(guild.id)
+        handle_to_id = {}
+        
+        for coder in coders:
+            handle_to_id[coder[1]] = coder[0]
+        
+        participated = []
+        for coder in res['result']:
+            if coder['handle'] not in handle_to_id: continue
+            participated.append(handle_to_id[coder['handle']])
+        
+        title = f"Top 3 - {contest.name} - {contest.id}"
+        
+        add_bytecoins = [30, 20, 10]
+        description = ""
+        for i in range(3):
+            if i >= len(participated): break
+            now = f"{i+1}. {self.bot.get_user(participated[i])}"
+            now += f" => **+{add_bytecoins[i]}**\n"
+            description += now
+        
+        description += "\nCongratulations to you all!"
+        
+        embed = discord.Embed(title=title, description=description, color=0x00ff00)
+        channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
+        
+        await channel.send(embed=embed)
     
     async def _get_user_bytecoins(self, member: discord.Member):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
