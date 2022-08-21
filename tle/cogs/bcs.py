@@ -161,14 +161,14 @@ class BCS(commands.Cog):
         title = f"Top 3 - {contest_name} - {contest_id}"
         
         add_bytecoins = [30, 20, 10]
-        description = ""
+        description = f"**Congratulations** to the winners of {contest.name}. Here is a small gift from BCS:"
+        description += "\n"
         for i in range(3):
             if i >= len(participated): break
             now = f"{i+1}. {self.bot.get_user(participated[i]).mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
+            vjudge_db.add_bytecoins(participated[i], add_bytecoins[i])
             description += now
-        
-        description += "\n**Congratulations** to you all!"
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
         channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
