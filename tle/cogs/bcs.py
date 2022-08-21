@@ -172,7 +172,6 @@ class BCS(commands.Cog):
         ctx2.channel = self.bot.get_channel(MOD_CHANNEL_ID)
         ctx2.guild = ctx2.channel.guild
         
-        cmd = self.bot.get_command('gift')
         
         for i in range(3):
             if i >= len(participated): break
@@ -181,6 +180,7 @@ class BCS(commands.Cog):
             
             now = f"{i+1}. {member.mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
+            cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[i])
             description += now
         
