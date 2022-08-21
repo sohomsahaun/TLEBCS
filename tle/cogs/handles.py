@@ -322,7 +322,7 @@ class Handles(commands.Cog):
                     cmd = self.bot.get_command('ranklist')
                     await cmd.__call__(ctx, contest.id)
                     
-                    cmd2 = self.bot.get_command('contest_update')
+                    cmd2 = self.bot.get_command('bcs contest_update')
                     await cmd2.__call__(ctx, contest.id, contest.name)
                     
                     

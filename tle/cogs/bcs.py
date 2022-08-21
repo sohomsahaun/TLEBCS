@@ -224,7 +224,11 @@ class BCS(commands.Cog):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
         await channel.send(f"-setrep {member.mention} {bytecoins + amount}")
-        await ctx.send(f"**{member.mention} has been given {amount} bytecoins and now has {bytecoins + amount} bytecoins**")
+        try:
+            await ctx.send(f"**{member.mention} has been given {amount} bytecoins and now has {bytecoins + amount} bytecoins**")
+        except discord.ext.commands.errors.CommandInvokeError:
+            # means this has been sent from contest_update
+            pass
         await self._get_user_bytecoins(member)
     
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
