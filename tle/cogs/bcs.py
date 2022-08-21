@@ -165,11 +165,23 @@ class BCS(commands.Cog):
         add_bytecoins = [30, 20, 10]
         description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
         description += "\n"
+        
+        class EmptyContext:
+            pass
+        ctx = EmptyContext()
+        ctx.channel = channel
+        ctx.guild = channel.guild
+        
+        cmd = self.bot.get_command('gift')
+        
         for i in range(3):
             if i >= len(participated): break
-            now = f"{i+1}. {self.bot.get_user(participated[i]).mention}"
+            
+            member = ctx.guild.get_member(participated[i])
+            
+            now = f"{i+1}. {member.mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
-            vjudge_db.add_bytecoins(participated[i], add_bytecoins[i])
+            await cmd.__call__(ctx, member, add_bytecoins[i])
             description += now
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
