@@ -164,7 +164,7 @@ class BCS(commands.Cog):
         
         add_bytecoins = [30, 20, 10]
         description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
-        description += "\n"
+        description += "\n\n"
         
         class EmptyContext:
             pass
@@ -178,7 +178,7 @@ class BCS(commands.Cog):
             
             member = ctx2.guild.get_member(participated[i])
             
-            now = f"{i+1}. {member.mention}"
+            now = f"{i+1}. {member} - {member.mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[i])
