@@ -163,7 +163,7 @@ class BCS(commands.Cog):
         title = f"Top 3 - {contest_name} - {contest_id}"
         
         add_bytecoins = [30, 20, 10]
-        description = f"**Congratulations** to the winners of {contest.name}. Here is a small gift from BCS:"
+        description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
         description += "\n"
         for i in range(3):
             if i >= len(participated): break
