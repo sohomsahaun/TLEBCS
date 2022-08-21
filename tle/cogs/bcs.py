@@ -226,7 +226,7 @@ class BCS(commands.Cog):
         await channel.send(f"-setrep {member.mention} {bytecoins + amount}")
         try:
             await ctx.send(f"**{member.mention} has been given {amount} bytecoins and now has {bytecoins + amount} bytecoins**")
-        except discord.ext.commands.errors.CommandInvokeError:
+        except AttributeError:
             # means this has been sent from contest_update
             pass
         await self._get_user_bytecoins(member)
