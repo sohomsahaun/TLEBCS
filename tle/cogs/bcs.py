@@ -17,6 +17,7 @@ REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
+BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID'))
 
 role_map = {}
 last_role = {}
@@ -171,7 +172,7 @@ class BCS(commands.Cog):
             description += now
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
-        channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
+        channel = self.bot.get_channel(BCS_PRIZES_CHANNEL_ID)
         
         await channel.send(embed=embed)
     
