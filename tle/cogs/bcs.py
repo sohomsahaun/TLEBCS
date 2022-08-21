@@ -168,20 +168,20 @@ class BCS(commands.Cog):
         
         class EmptyContext:
             pass
-        ctx = EmptyContext()
-        ctx.channel = self.bot.get_channel(MOD_CHANNEL_ID)
-        ctx.guild = channel.guild
+        ctx2 = EmptyContext()
+        ctx2.channel = self.bot.get_channel(MOD_CHANNEL_ID)
+        ctx2.guild = ctx2.channel.guild
         
         cmd = self.bot.get_command('gift')
         
         for i in range(3):
             if i >= len(participated): break
             
-            member = ctx.guild.get_member(participated[i])
+            member = ctx2.guild.get_member(participated[i])
             
             now = f"{i+1}. {member.mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
-            await cmd.__call__(ctx, member, add_bytecoins[i])
+            await cmd.__call__(ctx2, member, add_bytecoins[i])
             description += now
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
