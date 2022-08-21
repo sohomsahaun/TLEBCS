@@ -169,7 +169,7 @@ class BCS(commands.Cog):
         class EmptyContext:
             pass
         ctx = EmptyContext()
-        ctx.channel = channel
+        ctx.channel = self.bot.get_channel(MOD_CHANNEL_ID)
         ctx.guild = channel.guild
         
         cmd = self.bot.get_command('gift')
