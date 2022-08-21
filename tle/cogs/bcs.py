@@ -142,9 +142,10 @@ class BCS(commands.Cog):
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
     
+    # self, ctx, contest_id, and the rest are contest_name
     @commands.has_role('Bot Mod')
     @bcs.command(brief='Gift bytecoins to top 3')
-    async def contest_update(self, ctx, contest_id, contest_name):
+    async def contest_update(self, ctx, contest_id, *, contest_name):
         url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}'
         res = requests.get(url).json()
         
