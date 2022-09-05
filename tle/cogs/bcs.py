@@ -160,12 +160,6 @@ class BCS(commands.Cog):
             if coder['handle'] not in handle_to_id: continue
             participated.append(handle_to_id[coder['handle']])
         
-        title = f"Top 3 - {contest_name} - {contest_id}"
-        
-        add_bytecoins = [50, 40, 30, 20, 10]
-        description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
-        description += "\n\n"
-        
         class EmptyContext:
             pass
         ctx2 = EmptyContext()
@@ -173,6 +167,12 @@ class BCS(commands.Cog):
         ctx2.guild = ctx2.channel.guild
         
         winners = 5 if all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) else 3
+        
+        title = f"Top {winners} - {contest_name} - {contest_id}"
+        
+        add_bytecoins = [50, 40, 30, 20, 10]
+        description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
+        description += "\n\n"
         
         for i in range(winners):
             if i >= len(participated): break
