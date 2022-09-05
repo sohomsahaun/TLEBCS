@@ -175,13 +175,6 @@ class BCS(commands.Cog):
         winners = 5 if all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) else 3
         
         for i in range(winners):
-            user = self.bot.get_user(participated[i])
-            await self._add_bytecoins(user, add_bytecoins[i])
-            description += f"{i + 1}. {user.mention} - {add_bytecoins[i]} bytecoins\n"
-        
-        embed = discord.Embed(title=title, description=description, color=0x00ff00)
-        await ctx2.send(embed=embed)
-        for i in range(winners):
             if i >= len(participated): break
             
             member = ctx2.guild.get_member(participated[i])
