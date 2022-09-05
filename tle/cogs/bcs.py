@@ -162,7 +162,7 @@ class BCS(commands.Cog):
         
         title = f"Top 3 - {contest_name} - {contest_id}"
         
-        add_bytecoins = [30, 20, 10]
+        add_bytecoins = [50, 40, 30, 20, 10]
         description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
         description += "\n\n"
         
@@ -172,8 +172,16 @@ class BCS(commands.Cog):
         ctx2.channel = self.bot.get_channel(MOD_CHANNEL_ID)
         ctx2.guild = ctx2.channel.guild
         
+        winners = 5 if all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) else 3
         
-        for i in range(3):
+        for i in range(winners):
+            user = self.bot.get_user(participated[i])
+            await self._add_bytecoins(user, add_bytecoins[i])
+            description += f"{i + 1}. {user.mention} - {add_bytecoins[i]} bytecoins\n"
+        
+        embed = discord.Embed(title=title, description=description, color=0x00ff00)
+        await ctx2.send(embed=embed)
+        for i in range(winners):
             if i >= len(participated): break
             
             member = ctx2.guild.get_member(participated[i])
