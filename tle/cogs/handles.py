@@ -322,6 +322,10 @@ class Handles(commands.Cog):
                     cmd = self.bot.get_command('ranklist')
                     await cmd.__call__(ctx, contest.id)
                     
+                    ctx = EmptyContext()
+                    ctx.channel = channel
+                    ctx.guild = channel.guild
+                    
                     cmd2 = self.bot.get_command('bcs contest_update')
                     await cmd2.__call__(ctx, contest.id, contest.name)
                     

@@ -190,6 +190,17 @@ class BCS(commands.Cog):
         
         await channel.send(embed=embed)
     
+    @bcs.command(brief="Test contest update")
+    async def contest_update2(self, ctx, contest_id, *, contest_name):
+        class EmptyContext:
+            pass
+        ctx = EmptyContext()
+        ctx.channel = channel
+        ctx.guild = channel.guild
+        
+        cmd = self.bot.get_command('bcs contest_update')
+        await cmd.__call__(ctx, contest_id, contest_name)
+    
     async def _get_user_bytecoins(self, member: discord.Member):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         
