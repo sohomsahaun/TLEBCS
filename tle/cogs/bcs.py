@@ -265,9 +265,13 @@ class BCS(commands.Cog):
             return
         
         try:
-            member1 = ctx.guild.get_member(int(parsed[0][3:-1]))
-            member2 = ctx.guild.get_member(int(parsed[1][3:-1]))
-            member3 = ctx.guild.get_member(int(parsed[2][3:-1]))
+            user_id1 = (int(parsed[0][3:-1]) if parsed[0][2] == '!' else int(parsed[0][2:-1])) if parsed[0][1] == '@' else int(parsed[0])
+            user_id2 = (int(parsed[1][3:-1]) if parsed[1][2] == '!' else int(parsed[1][2:-1])) if parsed[1][1] == '@' else int(parsed[1])
+            user_id3 = (int(parsed[2][3:-1]) if parsed[2][2] == '!' else int(parsed[2][2:-1])) if parsed[2][1] == '@' else int(parsed[2])
+            
+            member1 = ctx.guild.get_member(user_id1)
+            member2 = ctx.guild.get_member(user_id2)
+            member3 = ctx.guild.get_member(user_id3)
             amount = int(parsed[3])
             
         except Exception as e:
