@@ -225,6 +225,7 @@ class BCS(commands.Cog):
         
         res = msg.content.split("**")
         bytecoins = int(res[3].strip())
+        await asyncio.sleep(1.5)
         return bytecoins
     
     
@@ -252,14 +253,27 @@ class BCS(commands.Cog):
         except AttributeError:
             # means this has been sent from contest_update
             pass
-        await asyncio.sleep(1)
         await self._get_user_bytecoins(member)
     
     
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='gift for collaborative contests')
-    async def giftcc(self, ctx, member1: discord.Member, \
-        member2: discord.Member, member3:discord.Member, amount: int):
+    async def giftcc(self, ctx, *, cmd_txt):
+        parsed = cmd_txt.split()
+        if len(parsed) != 4:
+            await ctx.send(f"Invalid command format. Use `bcs giftcc <@member1> <@member2> <@member3> <amount>`")
+            return
+        
+        try:
+            member1 = ctx.guild.get_member(int(parsed[0][3:-1]))
+            member2 = ctx.guild.get_member(int(parsed[1][3:-1]))
+            member3 = ctx.guild.get_member(int(parsed[2][3:-1]))
+            amount = int(parsed[3])
+            
+        except Exception as e:
+            await ctx.send(f"Invalid command format. Use `bcs giftcc <@member1> <@member2> <@member3> <amount>`")
+            return
+        
         ctx2 = ctx.channel
         cmd = self.bot.get_command('bcs gift')
         
