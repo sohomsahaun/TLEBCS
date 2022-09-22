@@ -30,6 +30,7 @@ class BCS(commands.Cog):
         global vjudge_db
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
     
+    
     async def _init_roles(self):
         guild = self.bot.get_guild(GUILD_ID)
         roles = await guild.fetch_roles()
@@ -48,6 +49,7 @@ class BCS(commands.Cog):
         
         for key in sorted(role_map.keys()):
             print(f"{key}: {role_map[key]}")
+         
             
     async def _get_role(self, bytecoins: int):
         role = None
@@ -56,6 +58,7 @@ class BCS(commands.Cog):
                 role = role_map[key]
                 break
         return role
+    
     
     @commands.Cog.listener()
     async def on_ready(self):
@@ -77,6 +80,7 @@ class BCS(commands.Cog):
                     break
             if now_role is not None:
                 last_role[member.id] = now_role
+    
     
     @commands.Cog.listener()
     async def on_message(self, message):
@@ -123,6 +127,7 @@ class BCS(commands.Cog):
     async def bcs(self, ctx):
         """All the custom commands for BCS"""
         await ctx.send_help(ctx.command)
+      
         
     @bcs.command(brief='hi')
     async def hello(self, ctx):
@@ -130,6 +135,7 @@ class BCS(commands.Cog):
         message = await channel.fetch_message(ctx.message.id)
         # await message
         await message.reply(f"**Hi {ctx.author.mention}**")
+    
     
     @bcs.command(brief='ranklist')
     async def ranklist(self, ctx, contest_id: int):
@@ -141,6 +147,7 @@ class BCS(commands.Cog):
         
         cmd = self.bot.get_command('ranklist')
         await cmd.__call__(ctx2, contest_id)
+    
     
     # self, ctx, contest_id, and the rest are contest_name
     @commands.has_role('Bot Mod')
@@ -190,16 +197,18 @@ class BCS(commands.Cog):
         
         await channel.send(embed=embed)
     
+    
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id, *, contest_name):
         class EmptyContext:
             pass
-        ctx = EmptyContext()
-        ctx.channel = channel
-        ctx.guild = channel.guild
+        ctx2 = EmptyContext()
+        ctx2.channel = channel
+        ctx2.guild = channel.guild
         
         cmd = self.bot.get_command('bcs contest_update')
-        await cmd.__call__(ctx, contest_id, contest_name)
+        await cmd.__call__(ctx2, contest_id, contest_name)
+    
     
     async def _get_user_bytecoins(self, member: discord.Member):
         channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
@@ -216,6 +225,7 @@ class BCS(commands.Cog):
         res = msg.content.split("**")
         bytecoins = int(res[3].strip())
         return bytecoins
+    
     
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='setrep but with bot')
@@ -243,9 +253,23 @@ class BCS(commands.Cog):
             pass
         await self._get_user_bytecoins(member)
     
+    
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
+    @bcs.command(brief='gift for collaborative contests')
+    async def giftcc(self, ctx, member1: discord.Member, \
+        member2: discord.Member, member3:discord.Member, amount: int):
+        ctx2 = ctx.channel
+        cmd = self.bot.get_command('bcs gift')
+        
+        cmd.__call__(ctx2, member1, amount)
+        cmd.__call__(ctx2, member2, amount)
+        cmd.__call__(ctx2, member3, amount)
+    
+    
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
     async def vjudge(self, ctx):
         await ctx.send_help(ctx.command)
+        
         
     @vjudge.command(brief='identify vjudge handle')
     async def identify(self, ctx, handle: str):
@@ -262,6 +286,7 @@ class BCS(commands.Cog):
         vjudge_db.add_vjudge_user(ctx.author.id, handle)
         await ctx.send(f"**{ctx.author.mention} your vjudge handle has been set to `{handle}`**")
         
+        
     @vjudge.command(brief='get vjudge handle')
     async def get_handle(self, ctx, member: discord.Member):
         user = vjudge_db.get_vjudge_handle_from_id(member.id)
@@ -270,6 +295,7 @@ class BCS(commands.Cog):
             return
         
         await ctx.send(f"**{member.mention}'s vjudge handle is `{user}`**")
+        
         
     @vjudge.command(brief='get discord id from vjudge handle')
     async def get_id(self, ctx, handle: str):
@@ -280,6 +306,7 @@ class BCS(commands.Cog):
         
         user = await ctx.guild.fetch_member(user_id)
         await ctx.send(f"**`{handle}`'s discord id is {user.mention}**")
+    
     
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     @vjudge.command(brief='set vjudge handle for user')
@@ -297,6 +324,7 @@ class BCS(commands.Cog):
         vjudge_db.add_vjudge_user(member.id, handle)
         await ctx.send(f"**{member.mention}'s vjudge handle has been set to `{handle}`**")
     
+    
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     @vjudge.command(brief='remove vjudge handle for user')
     async def remove_handle(self, ctx, member: discord.Member):
@@ -307,6 +335,7 @@ class BCS(commands.Cog):
         
         vjudge_db.remove_vjudge_user(member.id)
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
+        
         
 def setup(bot):
     bot.add_cog(BCS(bot))
