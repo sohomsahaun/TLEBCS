@@ -190,6 +190,7 @@ class BCS(commands.Cog):
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[i])
+            await asyncio.sleep(1)
             description += now
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
@@ -251,6 +252,7 @@ class BCS(commands.Cog):
         except AttributeError:
             # means this has been sent from contest_update
             pass
+        await asyncio.sleep(1)
         await self._get_user_bytecoins(member)
     
     
@@ -262,7 +264,9 @@ class BCS(commands.Cog):
         cmd = self.bot.get_command('bcs gift')
         
         await cmd.__call__(ctx2, member1, amount)
+        await asyncio.sleep(1)
         await cmd.__call__(ctx2, member2, amount)
+        await asyncio.sleep(1)
         await cmd.__call__(ctx2, member3, amount)
     
     
