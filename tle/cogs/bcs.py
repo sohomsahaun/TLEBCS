@@ -261,9 +261,9 @@ class BCS(commands.Cog):
         ctx2 = ctx.channel
         cmd = self.bot.get_command('bcs gift')
         
-        cmd.__call__(ctx2, member1, amount)
-        cmd.__call__(ctx2, member2, amount)
-        cmd.__call__(ctx2, member3, amount)
+        await cmd.__call__(ctx2, member1, amount)
+        await cmd.__call__(ctx2, member2, amount)
+        await cmd.__call__(ctx2, member3, amount)
     
     
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
