@@ -267,7 +267,7 @@ class BCS(commands.Cog):
         try:
             user_id1 = (parsed[0][3:-1] if parsed[0][2] == '!' else parsed[0][2:-1]) if parsed[0][1] == '@' else parsed[0]
             user_id2 = (parsed[1][3:-1] if parsed[1][2] == '!' else parsed[1][2:-1]) if parsed[1][1] == '@' else parsed[1]
-            user_id2 = (parsed[2][3:-1] if parsed[2][2] == '!' else parsed[2][2:-1]) if parsed[2][1] == '@' else parsed[2]
+            user_id3 = (parsed[2][3:-1] if parsed[2][2] == '!' else parsed[2][2:-1]) if parsed[2][1] == '@' else parsed[2]
             
             user_id1 = int(user_id1) if user_id1.isdigit() else user_id1
             user_id2 = int(user_id2) if user_id2.isdigit() else user_id2
