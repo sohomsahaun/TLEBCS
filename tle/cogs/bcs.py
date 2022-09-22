@@ -271,6 +271,7 @@ class BCS(commands.Cog):
             amount = int(parsed[3])
             
         except Exception as e:
+            print(e)
             await ctx.send(f"Invalid command format. Use `bcs giftcc <@member1> <@member2> <@member3> <amount>`")
             return
         
