@@ -33,7 +33,7 @@ class DanerRank(commands.Cog):
         for i in range(5):
             # asyncio.create_task(self.selbots[i].start(self.selfbot_tokens[i]))
             try: 
-                await self.selbots[i].login(self.selfbot_tokens[i])
+                await self.selfbots[i].login(self.selfbot_tokens[i])
                 await self.selfbots[i].wait_until_ready()
                 
             except Exception as e:
@@ -41,8 +41,8 @@ class DanerRank(commands.Cog):
                 continue
             
             print('Logged in as')
-            print(self.selbots[i].user.name)
-            print(self.selbots[i].user.id)
+            print(self.selfbots[i].user.name)
+            print(self.selfbots[i].user.id)
             print('------')
             
         # self.update_nicks.start()
@@ -62,7 +62,7 @@ class DanerRank(commands.Cog):
         
         # get the ranklist
         
-        for selfbot in self.selbots:
+        for selfbot in self.selfbots:
             await selfbot.wait_until_ready()
             
         print("Starting update_nicks")
