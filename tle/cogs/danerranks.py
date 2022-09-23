@@ -29,11 +29,6 @@ class DanerRank(commands.Cog):
     
     @commands.Cog.listener()
     async def on_ready(self):
-        print('Logged in as')
-        print(self.user.name)
-        print(self.user.id)
-        print('------')
-        
         for i in range(5):
             # asyncio.create_task(self.selbots[i].start(self.selfbot_tokens[i]))
             await self.selbots[i].login(self.selfbot_tokens[i])
