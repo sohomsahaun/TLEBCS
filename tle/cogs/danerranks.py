@@ -26,19 +26,27 @@ class DanerRank(commands.Cog):
         self.bot = bot
         self.selbots = [selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client()]
         self.selfbot_tokens = [TOKEN1, TOKEN2, TOKEN3, TOKEN4, TOKEN5]
+        print(self.selfbot_tokens)
     
     @commands.Cog.listener()
     async def on_ready(self):
         for i in range(5):
             # asyncio.create_task(self.selbots[i].start(self.selfbot_tokens[i]))
-            await self.selbots[i].login(self.selfbot_tokens[i])
-            await selfbots[i].wait_until_ready()
+            try: 
+                await self.selbots[i].login(self.selfbot_tokens[i])
+                await selfbots[i].wait_until_ready()
+                
+            except Exception as e:
+                print(e)
+                continue
+            
+            except Exception as
             print('Logged in as')
             print(self.selbots[i].user.name)
             print(self.selbots[i].user.id)
             print('------')
             
-        self.update_nicks.start()
+        # self.update_nicks.start()
             
     
     @tasks.loop(minutes=5)
