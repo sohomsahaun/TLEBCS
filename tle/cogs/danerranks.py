@@ -40,7 +40,6 @@ class DanerRank(commands.Cog):
                 print(e)
                 continue
             
-            except Exception as
             print('Logged in as')
             print(self.selbots[i].user.name)
             print(self.selbots[i].user.id)
