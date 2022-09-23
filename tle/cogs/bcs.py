@@ -27,6 +27,7 @@ class BCS(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.selfbot = selfcord.Client()
+        self.bot.selfbot = self.selfbot
         global vjudge_db
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
     
@@ -363,6 +364,6 @@ class BCS(commands.Cog):
         vjudge_db.remove_vjudge_user(member.id)
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
         
-        
+    
 def setup(bot):
     bot.add_cog(BCS(bot))
