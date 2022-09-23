@@ -31,9 +31,9 @@ class DanerRank(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         for i in range(5):
-            # asyncio.create_task(self.selbots[i].start(self.selfbot_tokens[i]))
             try: 
-                await self.selfbots[i].login(self.selfbot_tokens[i])
+                asyncio.create_task(self.selfbots[i].start(self.selfbot_tokens[i]))
+                # await self.selfbots[i].login(self.selfbot_tokens[i])
                 await self.selfbots[i].wait_until_ready()
                 
             except Exception as e:
