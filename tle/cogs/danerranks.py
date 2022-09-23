@@ -34,7 +34,7 @@ class DanerRank(commands.Cog):
             # asyncio.create_task(self.selbots[i].start(self.selfbot_tokens[i]))
             try: 
                 await self.selbots[i].login(self.selfbot_tokens[i])
-                await selfbots[i].wait_until_ready()
+                await self.selfbots[i].wait_until_ready()
                 
             except Exception as e:
                 print(e)
