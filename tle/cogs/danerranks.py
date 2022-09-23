@@ -27,7 +27,7 @@ class DanerRank(commands.Cog):
         self.selbots = [selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client()]
         self.selfbot_tokens = [TOKEN1, TOKEN2, TOKEN3, TOKEN4, TOKEN5]
     
-    commands.Cog.listener()
+    @commands.Cog.listener()
     async def on_ready(self):
         print('Logged in as')
         print(self.user.name)
