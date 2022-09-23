@@ -24,7 +24,7 @@ vjudge_db = None
 class DanerRank(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.selbots = [selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client()]
+        self.selfbots = [selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client(), selfcord.Client()]
         self.selfbot_tokens = [TOKEN1, TOKEN2, TOKEN3, TOKEN4, TOKEN5]
         print(self.selfbot_tokens)
     
