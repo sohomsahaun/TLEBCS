@@ -327,7 +327,7 @@ class Handles(commands.Cog):
                     ctx.guild = channel.guild
                     
                     cmd2 = self.bot.get_command('bcs contest_update')
-                    await cmd2.__call__(ctx, contest.id, contest.name)
+                    await cmd2.__call__(ctx, contest.id, contest_name=contest.name)
                     
                     
 
