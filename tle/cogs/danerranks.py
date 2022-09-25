@@ -30,7 +30,7 @@ class DanerRank(commands.Cog):
     
     @commands.Cog.listener()
     async def on_ready(self):
-        for i in range(5):
+        for i in range(4):
             try: 
                 asyncio.create_task(self.selfbots[i].start(self.selfbot_tokens[i]))
                 # await self.selfbots[i].login(self.selfbot_tokens[i])
