@@ -178,7 +178,7 @@ class BCS(commands.Cog):
         
         title = f"Top {winners} - {contest_name} - {contest_id}"
         
-        add_bytecoins = [50, 40, 30, 20, 10]
+        add_bytecoins = [35,30,25,20,15] if winners == 5 else [30,25,20]
         description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
         description += "\n\n"
         
