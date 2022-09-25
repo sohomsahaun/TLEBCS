@@ -205,8 +205,8 @@ class BCS(commands.Cog):
         class EmptyContext:
             pass
         ctx2 = EmptyContext()
-        ctx2.channel = channel
-        ctx2.guild = channel.guild
+        ctx2.channel = ctx.channel
+        ctx2.guild = ctx.channel.guild
         
         cmd = self.bot.get_command('bcs contest_update')
         await cmd.__call__(ctx2, contest_id, contest_name)
