@@ -209,7 +209,7 @@ class BCS(commands.Cog):
         ctx2.guild = ctx.channel.guild
         
         cmd = self.bot.get_command('bcs contest_update')
-        await cmd.__call__(ctx2, contest_id, contest_name)
+        await cmd.__call__(contest_id, contest_name)
     
     
     async def _get_user_bytecoins(self, member: discord.Member):
