@@ -268,6 +268,10 @@ class BCS(commands.Cog):
             await ctx.send(f"Invalid command format. Use `bcs giftcc <@member1> <@member2> <@member3> <amount>`")
             return
         
+        member1 = None
+        member2 = None
+        member3 = None
+        
         try:
             user_id1 = (parsed[0][3:-1] if parsed[0][2] == '!' else parsed[0][2:-1]) if parsed[0][1] == '@' else parsed[0]
             user_id2 = (parsed[1][3:-1] if parsed[1][2] == '!' else parsed[1][2:-1]) if parsed[1][1] == '@' else parsed[1]
@@ -289,6 +293,13 @@ class BCS(commands.Cog):
         
         ctx2 = ctx.channel
         cmd = self.bot.get_command('bcs gift')
+        
+        count = 0
+        if member1 != None: count += 1
+        if member2 != None: count += 1
+        if member3 != None: count += 1
+        
+        amount = min(30, amount // count)
         
         if member1 != None: await cmd.__call__(ctx2, member1, amount)
         await asyncio.sleep(1)
