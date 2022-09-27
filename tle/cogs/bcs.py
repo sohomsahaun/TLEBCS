@@ -7,7 +7,7 @@ import selfcord
 from discord.ext import commands, tasks
 
 from tle.util import codeforces_common as cf_common
-from tle.constants import TLE_ADMIN, TLE_MODERATOR
+from tle.constants import TLE_ADMIN, TLE_MODERATOR, ALLOWED_ROLES
 
 import tle.util.db
 
@@ -182,17 +182,20 @@ class BCS(commands.Cog):
         description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
         description += "\n\n"
         
-        for i in range(winners):
-            if i >= len(participated): break
+        count = 0
+        for i in range(len(participated)):
+            if count >= winners: break
             
             member = ctx2.guild.get_member(participated[i])
+            if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
             now = f"{i+1}. {member} - {member.mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[i])
-            await asyncio.sleep(1)
+            await asyncio.sleep(2)
             description += now
+            count += 1
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
         channel = self.bot.get_channel(BCS_PRIZES_CHANNEL_ID)
