@@ -165,10 +165,12 @@ class BCS(commands.Cog):
         
         rank = {}
         participated = []
+        id_to_handle = {}
         for coder in res['result']:
             if coder['handle'] not in handle_to_id: continue
             participated.append(handle_to_id[coder['handle']])
             rank[participated[-1]] = coder['rank']
+            id_to_handle[participated[-1]] = coder['handle']
         
         class EmptyContext:
             pass
@@ -191,7 +193,7 @@ class BCS(commands.Cog):
             member = ctx2.guild.get_member(participated[i])
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
-            now = f"{count+1}. {member} ({rank[participated[i]]}) - {member.mention}"
+            now = f"{count+1}. {id_to_handle[participated[i]]} ({rank[participated[i]]}) - {member.mention}"
             now += f" => **+{add_bytecoins[count]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[count])
