@@ -163,10 +163,12 @@ class BCS(commands.Cog):
         for coder in coders:
             handle_to_id[coder[1]] = coder[0]
         
+        rank = {}
         participated = []
         for coder in res['result']:
             if coder['handle'] not in handle_to_id: continue
             participated.append(handle_to_id[coder['handle']])
+            rank[participated[-1]] = coder['rank']
         
         class EmptyContext:
             pass
@@ -174,7 +176,7 @@ class BCS(commands.Cog):
         ctx2.channel = self.bot.get_channel(MOD_CHANNEL_ID)
         ctx2.guild = ctx2.channel.guild
         
-        winners = 5 if all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) else 3
+        winners = 5 if (all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) or "global" in contest_name.lower()) else 3
         
         title = f"Top {winners} - {contest_name} - {contest_id}"
         
@@ -189,7 +191,7 @@ class BCS(commands.Cog):
             member = ctx2.guild.get_member(participated[i])
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
-            now = f"{i+1}. {member} - {member.mention}"
+            now = f"{i+1}. {member} ({rank[participated[i]]}) - {member.mention}"
             now += f" => **+{add_bytecoins[i]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[i])
