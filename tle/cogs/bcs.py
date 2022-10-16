@@ -177,7 +177,7 @@ class BCS(commands.Cog):
         ctx2.guild = ctx2.channel.guild
         
         winners = 5 if (all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) or "global" in contest_name.lower()) else 3
-        
+        print(winners)
         title = f"Top {winners} - {contest_name} - {contest_id}"
         
         add_bytecoins = [35,30,25,20,15] if winners == 5 else [30,25,20]
@@ -192,7 +192,7 @@ class BCS(commands.Cog):
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
             now = f"{i+1}. {member} ({rank[participated[i]]}) - {member.mention}"
-            now += f" => **+{add_bytecoins[i]} bytecoins**\n"
+            now += f" => **+{add_bytecoins[count]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[i])
             await asyncio.sleep(2)
