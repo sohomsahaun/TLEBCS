@@ -191,7 +191,7 @@ class BCS(commands.Cog):
             member = ctx2.guild.get_member(participated[i])
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
-            now = f"{i+1}. {member} ({rank[participated[i]]}) - {member.mention}"
+            now = f"{count+1}. {member} ({rank[participated[i]]}) - {member.mention}"
             now += f" => **+{add_bytecoins[count]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
             await cmd.__call__(ctx2, member, add_bytecoins[count])
