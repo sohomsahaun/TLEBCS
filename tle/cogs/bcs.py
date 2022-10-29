@@ -228,7 +228,7 @@ class BCS(commands.Cog):
             if message.author.id != REP_BOT_ID: return False
             
             res = message.content.split("**")
-            if len(res) < 4 or isdigit(res[3].strip()) == False: return False
+            if len(res) < 4 or res[3].strip().isdigit() == False: return False
             
             name = res[1].strip()
             return message.channel.id == channel.id and name == member.name
