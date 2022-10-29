@@ -226,7 +226,11 @@ class BCS(commands.Cog):
         
         def check(message):
             if message.author.id != REP_BOT_ID: return False
-            name = message.content.split("**")[1].strip()
+            
+            res = message.content.split("**")
+            if len(res) < 4 or isdigit(res[3].strip()) == False: return False
+            
+            name = res[1].strip()
             return message.channel.id == channel.id and name == member.name
         
         msg = await self.bot.wait_for('message', check=check)
