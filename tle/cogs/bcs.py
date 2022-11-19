@@ -4,6 +4,7 @@ import requests
 import asyncio
 import discord
 import selfcord
+from mee6_py_api import API
 from discord.ext import commands, tasks
 
 from tle.util import codeforces_common as cf_common
@@ -19,16 +20,18 @@ MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
 BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID'))
 
-role_map = {}
 last_role = {}
 vjudge_db = None
+xp_role_map = {}
+bytecoin_role_map = {}
 
 class BCS(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
-        global vjudge_db
+        global vjudge_db, xp_db
+        xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
     
     
@@ -40,23 +43,40 @@ class BCS(commands.Cog):
         # - Jeff Bezos (>= 1000 bytecoins)
         # - Bill Gates (>= 500 bytecoins)
         # - Mark Zuckerberg (>= 250 bytecoins)
-        # - Warren Buffett (>= 100 bytecoins)        
+        # - Warren Buffett (>= 100 bytecoins)  
+        # - BCS Preliminary (>= Level 10)
+        # - BCS Written (>= Level 15)
+        # - BCS Cadre (>= Level 20)
+              
         for role in roles:
-            if role.name.startswith('Warren Buffet'): role_map[100] = role
-            if role.name.startswith('Mark Zuckerberg'): role_map[250] = role
-            if role.name.startswith('Bill Gates'): role_map[500] = role
-            if role.name.startswith('Jeff Bezos'): role_map[1000] = role
-            if role.name.startswith('Elon Musk'): role_map[2000] = role
+            if role.name.startswith('Warren Buffet'): bytecoin_role_map[100] = role
+            if role.name.startswith('Mark Zuckerberg'): bytecoin_role_map[250] = role
+            if role.name.startswith('Bill Gates'): bytecoin_role_map[500] = role
+            if role.name.startswith('Jeff Bezos'): bytecoin_role_map[1000] = role
+            if role.name.startswith('Elon Musk'): bytecoin_role_map[2000] = role
+            if role.name.startswith('BCS Preliminary'): xp_role_map[10] = role
+            if role.name.startswith('BCS Written'): xp_role_map[15] = role
+            if role.name.startswith('BCS Cadre'): xp_role_map[20] = role
         
-        for key in sorted(role_map.keys()):
-            print(f"{key}: {role_map[key]}")
+        # for key in sorted(bytecoin_role_map.keys()):
+        #     print(f"{key}: {bytecoin_role_map[key]}")
          
             
-    async def _get_role(self, bytecoins: int):
+    async def _get_bytecoin_role(self, bytecoins: int):
         role = None
-        for key in role_map:
+        
+        for key in sorted(bytecoin_role_map.keys(), reverse=True):        
             if bytecoins >= key:
-                role = role_map[key]
+                role = bytecoin_role_map[key]
+                break
+        return role
+    
+    
+    async def _get_xp_role(self, xp: int):
+        role = None
+        for key in sorted(xp_role_map.keys(), reverse=True):
+            if xp >= key:
+                role = xp_role_map[key]
                 break
         return role
     
@@ -76,11 +96,13 @@ class BCS(commands.Cog):
             
             now_role = None
             for role in member.roles:
-                if role in role_map.values():
+                if role in bytecoin_role_map.values():
                     now_role = role
                     break
             if now_role is not None:
                 last_role[member.id] = now_role
+        
+        self.update_xp_roles.start()
     
     
     @commands.Cog.listener()
@@ -104,9 +126,9 @@ class BCS(commands.Cog):
         member = discord.utils.get(guild.members, name=res[1].strip())
         
         bytecoins = int(res[3].strip())
-        role = await self._get_role(bytecoins)
+        role = await self._get_bytecoin_role(bytecoins)
         
-        await member.remove_roles(*role_map.values())
+        await member.remove_roles(*bytecoin_role_map.values())
         
         if role == None: return
         try: 
@@ -172,11 +194,7 @@ class BCS(commands.Cog):
             rank[participated[-1]] = coder['rank']
             id_to_handle[participated[-1]] = coder['handle']
         
-        class EmptyContext:
-            pass
-        ctx2 = EmptyContext()
-        ctx2.channel = self.bot.get_channel(MOD_CHANNEL_ID)
-        ctx2.guild = ctx2.channel.guild
+        mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
         
         winners = 5 if (all(x in contest_name.lower() for x in ['div. 1', 'div. 2']) or "global" in contest_name.lower()) else 3
         print(winners)
@@ -190,14 +208,14 @@ class BCS(commands.Cog):
         for i in range(len(participated)):
             if count >= winners: break
             
-            member = ctx2.guild.get_member(participated[i])
+            member = mod_channel.guild.get_member(participated[i])
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
             now = f"{count+1}. {id_to_handle[participated[i]]} ({rank[participated[i]]}) - {member.mention}"
             now += f" => **+{add_bytecoins[count]} bytecoins**\n"
             cmd = self.bot.get_command('bcs gift')
-            await cmd.__call__(ctx2, member, add_bytecoins[count])
-            await asyncio.sleep(2)
+            await self._gift(self, mod_channel, member, add_bytecoins[count])
+            await asyncio.sleep(1.5)
             description += now
             count += 1
         
@@ -268,6 +286,10 @@ class BCS(commands.Cog):
         await self._get_user_bytecoins(member)
     
     
+    async def _gift(self, channel: discord.TextChannel, member: discord.Member, amount: int):
+        cmd = self.bot.get_command('bcs gift')
+        await cmd.__call__(channel, member, amount)
+    
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='gift for collaborative contests')
     async def giftcc(self, ctx, *, cmd_txt):
@@ -299,9 +321,6 @@ class BCS(commands.Cog):
             await ctx.send(f"Invalid command format. Use `bcs giftcc <@member1> <@member2> <@member3> <amount>`")
             return
         
-        ctx2 = ctx.channel
-        cmd = self.bot.get_command('bcs gift')
-        
         count = 0
         if member1 != None: count += 1
         if member2 != None: count += 1
@@ -309,11 +328,11 @@ class BCS(commands.Cog):
         
         amount = min(30, amount // count)
         
-        if member1 != None: await cmd.__call__(ctx2, member1, amount)
+        if member1 != None: await self._gift(ctx.channel, member1, amount)
         await asyncio.sleep(1)
-        if member2 != None: await cmd.__call__(ctx2, member2, amount)
+        if member2 != None: await self._gift(ctx.channel, member2, amount)
         await asyncio.sleep(1)
-        if member3 != None: await cmd.__call__(ctx2, member3, amount)
+        if member3 != None: await self._gift(ctx.channel, member3, amount)
     
     
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
@@ -387,5 +406,51 @@ class BCS(commands.Cog):
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
         
     
+    @tasks.loop(minutes=5)
+    async def update_xp_roles(self):
+        await self.bot.wait_until_ready()
+        
+        mee6API = API(GUILD_ID)
+        leaderboard_pages = await mee6API.levels.get_all_leaderboard_pages()
+
+        mp = {}        
+        for page in pages:
+            for player in page['players'] and player['level'] >= 10:
+                mp[int(player['id'])] = player['level']
+        
+        guild = self.bot.get_guild(GUILD_ID)
+        if guild is None:
+            return
+        
+        for member in guild.members:
+            if member.bot or member.id not in mp:
+                continue
+            
+            prev_level = xp_db.get_level(member.id)
+            cur_level = mp[member.id]
+            
+            prev_role = self._get_xp_role(guild, prev_level)
+            cur_role = self._get_xp_role(guild, cur_level)
+            
+            if prev_role == cur_role:
+                continue
+            
+            if prev_role != None: await member.remove_roles(prev_role)
+            await member.add_roles(cur_role)
+            xp_db.add_user(member.id, cur_level)
+            
+            mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
+            prize_channel = self.bot.get_channel(BCS_PRIZES_CHANNEL_ID)
+            text = f"{member.mention} Congratulations on reaching Level {cur_level}. You now have the `{cur_role.name}` role."
+            
+            if cur_role.name == "BCS Preliminary": amount = 30
+            if cur_role.name == "BCS Written": amount = 40
+            if cur_role.name == "BCS Cadre": amount = 50
+            
+            text += f" (+{amount} Bytecoins)"
+            await prize_channel.send(text)
+            await self._gift(mod_channel, member, amount)
+
+
 def setup(bot):
     bot.add_cog(BCS(bot))
