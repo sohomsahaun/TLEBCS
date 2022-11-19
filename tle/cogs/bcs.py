@@ -429,8 +429,8 @@ class BCS(commands.Cog):
             prev_level = xp_db.get_level(member.id)
             cur_level = mp[member.id]
             
-            prev_role = self._get_xp_role(prev_level)
-            cur_role = self._get_xp_role(cur_level)
+            prev_role = await self._get_xp_role(prev_level)
+            cur_role = await self._get_xp_role(cur_level)
             
             if prev_role == cur_role:
                 continue
