@@ -414,7 +414,7 @@ class BCS(commands.Cog):
         leaderboard_pages = await mee6API.levels.get_all_leaderboard_pages()
 
         mp = {}        
-        for page in pages:
+        for page in leaderboard_pages:
             for player in page['players'] and player['level'] >= 10:
                 mp[int(player['id'])] = player['level']
         
