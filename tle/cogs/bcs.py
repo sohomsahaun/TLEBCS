@@ -415,8 +415,8 @@ class BCS(commands.Cog):
 
         mp = {}        
         for page in leaderboard_pages:
-            for player in page['players'] and player['level'] >= 10:
-                mp[int(player['id'])] = player['level']
+            for player in page['players']:
+                if player['level'] >= 10: mp[int(player['id'])] = player['level']
         
         guild = self.bot.get_guild(GUILD_ID)
         if guild is None:
