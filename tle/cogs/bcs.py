@@ -435,10 +435,11 @@ class BCS(commands.Cog):
             if prev_role == cur_role:
                 continue
             
+            print(cur_role)
+            
             await member.remove_roles(*xp_role_map.values())
             await member.add_roles(cur_role)
             
-            print(cur_role)
             xp_db.add_user(member.id, cur_level)
             
             mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
