@@ -10,11 +10,11 @@ from tle.constants import TLE_ADMIN, TLE_MODERATOR
 GUILD_ID = int(environ.get('GUILD_ID'))
 REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
-XP_CHANNEL_1 = environ.get('XP_CHANNEL_1')
-XP_CHANNEL_2 = environ.get('XP_CHANNEL_2')
-XP_CHANNEL_3 = environ.get('XP_CHANNEL_3')
-XP_CHANNEL_4 = environ.get('XP_CHANNEL_4')
-XP_CHANNEL_5 = environ.get('XP_CHANNEL_5')
+TOP_CHANNEL_1 = environ.get('TOP_CHANNEL_1')
+TOP_CHANNEL_2 = environ.get('TOP_CHANNEL_2')
+TOP_CHANNEL_3 = environ.get('TOP_CHANNEL_3')
+TOP_CHANNEL_4 = environ.get('TOP_CHANNEL_4')
+TOP_CHANNEL_5 = environ.get('TOP_CHANNEL_5')
 
 role_map = {}
 last_role = {}
@@ -23,7 +23,7 @@ vjudge_db = None
 class DanerRank(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.xp_channel_ids = [XP_CHANNEL_1, XP_CHANNEL_2, XP_CHANNEL_3, XP_CHANNEL_4, XP_CHANNEL_5]
+        self.xp_channel_ids = [TOP_CHANNEL_1, TOP_CHANNEL_2, TOP_CHANNEL_3, TOP_CHANNEL_4, TOP_CHANNEL_5]
     
     @commands.Cog.listener()
     async def on_ready(self):
@@ -50,8 +50,9 @@ class DanerRank(commands.Cog):
         top_users = requests.get(url).json()
         
         for i in range(len(self.xp_channel_ids)):
-            name = f"{i+1}: {top_users[i]['username']} - {top_users[i]['points']}"
             channel = self.bot.get_channel(int(self.xp_channel_ids[i]))
+            member = channel.guild.get_member(int(top_users[i]['user_id']))
+            name = f"{i+1}. {member.nick} - {top_users[i]['points']}"
             await channel.edit(name=name)
         
         print("Finished update_nicks")
