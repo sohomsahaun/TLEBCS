@@ -64,7 +64,7 @@ def main():
 
     bot = commands.Bot(command_prefix=commands.when_mentioned_or(';'), intents=intents)
     cogs = [file.stem for file in Path('tle', 'cogs').glob('*.py')]
-    disallowed_cogs = ['danerranks']
+    disallowed_cogs = []
     for extension in cogs:
         if extension in disallowed_cogs:
             continue
