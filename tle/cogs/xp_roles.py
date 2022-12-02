@@ -49,7 +49,7 @@ class DanerRank(commands.Cog):
         url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit={len(self.xp_channel_ids)}"
         top_users = requests.get(url).json()
         
-        for i in range(self.xp_channel_ids):
+        for i in range(len(self.xp_channel_ids)):
             name = f"{i+1}: {top_users[i]['username']} - {top_users[i]['points']}"
             channel = self.bot.get_channel(self.xp_channel_ids[i])
             await channel.edit(name=name)
