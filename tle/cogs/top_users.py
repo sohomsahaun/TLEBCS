@@ -30,7 +30,7 @@ class DanerRank(commands.Cog):
         self.update_nicks.start()
             
     
-    @tasks.loop(minutes=5)
+    @tasks.loop(minutes=10)
     async def update_nicks(self):
         # ````
         # -- Points -- User
