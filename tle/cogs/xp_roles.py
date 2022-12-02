@@ -51,7 +51,7 @@ class DanerRank(commands.Cog):
         
         for i in range(len(self.xp_channel_ids)):
             name = f"{i+1}: {top_users[i]['username']} - {top_users[i]['points']}"
-            channel = self.bot.get_channel(self.xp_channel_ids[i])
+            channel = self.bot.get_channel(int(self.xp_channel_ids[i]))
             await channel.edit(name=name)
         
         print("Finished update_nicks")
