@@ -51,7 +51,7 @@ class DanerRank(commands.Cog):
         
         for i in range(len(self.xp_channel_ids)):
             channel = self.bot.get_channel(int(self.xp_channel_ids[i]))
-            member = channel.guild.get_member(int(top_users[i]['user_id']))
+            member = await channel.guild.fetch_member(int(top_users[i]['user_id']))
             name = f"{i+1}. {member.nick} - {top_users[i]['points']}"
             await channel.edit(name=name)
         
