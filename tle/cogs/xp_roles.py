@@ -23,7 +23,7 @@ vjudge_db = None
 class DanerRank(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.xp_channel_ids = [XP_CHANNEL1, XP_CHANNEL_2, XP_CHANNEL_3, XP_CHANNEL_4, XP_CHANNEL_5]
+        self.xp_channel_ids = [XP_CHANNEL_1, XP_CHANNEL_2, XP_CHANNEL_3, XP_CHANNEL_4, XP_CHANNEL_5]
     
     @commands.Cog.listener()
     async def on_ready(self):
