@@ -231,7 +231,7 @@ class BCS(commands.Cog):
             now += f" => **+{add_bytecoins[count]} bytecoins**\n"
             
             new_points = now_points + add_bytecoins[count]
-            await self_mod_channel.send(f"-setrep {member.mention} {bytecoins + amount}")
+            await self_mod_channel.send(f"-setrep {member.mention} {new_points}")
             await asyncio.sleep(1.5)
             
             description += now
