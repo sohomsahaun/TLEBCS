@@ -117,13 +117,15 @@ class BCS(commands.Cog):
             return
         
         # Message from YAGPDB
-        if message.author.id != 204255221017214977: return
+        if message.author.id != REP_BOT_ID: return
         if not message.content.startswith("**"): return
         
         res = message.content.split("**")
         
         guild = self.bot.get_guild(GUILD_ID)
         member = discord.utils.get(guild.members, name=res[1].strip())
+        
+        if member is None: return
         
         bytecoins = int(res[3].strip())
         role = await self._get_bytecoin_role(bytecoins)
@@ -204,26 +206,46 @@ class BCS(commands.Cog):
         description = f"**Congratulations** to the winners of {contest_name}. Here is a small gift from BCS:"
         description += "\n\n"
         
+        mp = dict()
+        for i in range(3):
+            url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
+            top_users = requests.get(url).json()
+            for user in top_users:
+                mp[user['user_id']] = user['points']
+            await asyncio.sleep(1)
+        
+        
+        self_mod_channel = self.selfbot.get_channel(MOD_CHANNEL_ID)
         count = 0
+        
+        prized = []
         for i in range(len(participated)):
             if count >= winners: break
             
             member = mod_channel.guild.get_member(participated[i])
+            if member is None: continue
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             
+            now_points = mp[participated[i]] if participated[i] in mp else 0
             now = f"{count+1}. {id_to_handle[participated[i]]} ({rank[participated[i]]}) - {member.mention}"
             now += f" => **+{add_bytecoins[count]} bytecoins**\n"
-            cmd = self.bot.get_command('bcs gift')
-            await self._gift(self, mod_channel, member, add_bytecoins[count])
+            
+            new_points = now_points + add_bytecoins[count]
+            await self_mod_channel.send(f"-setrep {member.mention} {bytecoins + amount}")
             await asyncio.sleep(1.5)
+            
             description += now
             count += 1
+            prized.append(member)
         
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
         channel = self.bot.get_channel(BCS_PRIZES_CHANNEL_ID)
         
         await channel.send(embed=embed)
-    
+        
+        for member in prized:
+            await self._get_user_bytecoins(member)
+            await asyncio.sleep(2.5)
     
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id, *, contest_name):
