@@ -34,7 +34,7 @@ _PYTZ_TIMEZONES_GIST_URL = ('https://gist.github.com/heyalexej/'
                             '8bf688fd67d7199be4a1682b3eec7568')
 
 
-class tleersCogError(commands.CommandError):
+class RemindersCogError(commands.CommandError):
     pass
 
 
@@ -81,7 +81,7 @@ def _get_embed_fields_from_contests(contests, localtimezone):
     return fields
 
 
-async def _send_tleer_at(channel, role, contests, before_secs, send_time,
+async def _send_reminder_at(channel, role, contests, before_secs, send_time,
                             localtimezone: pytz.timezone):
     delay = send_time - dt.datetime.utcnow().timestamp()
     if delay <= 0:
@@ -152,7 +152,7 @@ def get_default_guild_settings():
     return settings
 
 
-class tleers(commands.Cog):
+class Reminders(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
         self.future_contests = None
@@ -193,7 +193,7 @@ class tleers(commands.Cog):
         self._reschedule_tasks(ctx.guild.id)
 
     async def _update_task(self):
-        self.logger.info(f'Updating tleer tasks.')
+        self.logger.info(f'Updating reminder tasks.')
         self._generate_contest_cache()
         contest_cache = self.contest_cache
         current_time = dt.datetime.utcnow()
@@ -276,7 +276,7 @@ class tleers(commands.Cog):
             for before_mins in before:
                 before_secs = 60 * before_mins
                 task = asyncio.create_task(
-                    _send_tleer_at(
+                    _send_reminder_at(
                         channel,
                         role,
                         contests,
@@ -303,7 +303,7 @@ class tleers(commands.Cog):
 
     async def _send_contest_list(self, ctx, contests, *, title, empty_msg):
         if contests is None:
-            raise tleersCogError('Contest list not present')
+            raise RemindersCogError('Contest list not present')
         if len(contests) == 0:
             await ctx.send(embed=discord_common.embed_neutral(empty_msg))
             return
@@ -335,25 +335,25 @@ class tleers(commands.Cog):
         with out_path.open(mode='wb') as out_file:
             pickle.dump(self.guild_map, out_file)
 
-    @commands.group(brief='Commands for contest tleers',
+    @commands.group(brief='Commands for contest reminders',
                     invoke_without_command=True)
-    async def tle(self, ctx):
+    async def remind(self, ctx):
         await ctx.send_help(ctx.command)
 
-    @tle.command(brief='Set tleer settings')
-    @commands.has_any_role('Admin', constants.tle_MODERATOR_ROLE)
+    @remind.command(brief='Set reminder settings')
+    @commands.has_any_role('Admin', constants.REMIND_MODERATOR_ROLE)
     async def here(self, ctx, role: discord.Role, *before: int):
-        """Sets tleer channel to current channel,
-        role to the given role, and tleer
+        """Sets reminder channel to current channel,
+        role to the given role, and reminder
         times to the given values in minutes.
 
-        e.g t;tle here @Subscriber 10 60 180
+        e.g t;remind here @Subscriber 10 60 180
         """
         if not role.mentionable:
-            raise tleersCogError(
-                'The role for tleers must be mentionable')
+            raise RemindersCogError(
+                'The role for reminders must be mentionable')
         if not before or any(before_mins < 0 for before_mins in before):
-            raise tleersCogError('Please provide valid `before` values')
+            raise RemindersCogError('Please provide valid `before` values')
         before = list(before)
         before = sorted(before, reverse=True)
         self.guild_map[ctx.guild.id].role_id = role.id
@@ -361,10 +361,10 @@ class tleers(commands.Cog):
         self.guild_map[ctx.guild.id].channel_id = ctx.channel.id
         await ctx.send(
             embed=discord_common.embed_success(
-                'tleer settings saved successfully'))
+                'Reminder settings saved successfully'))
 
-    @tle.command(brief='Resets the judges settings to the default ones')
-    @commands.has_any_role('Admin', constants.tle_MODERATOR_ROLE)
+    @remind.command(brief='Resets the judges settings to the default ones')
+    @commands.has_any_role('Admin', constants.REMIND_MODERATOR_ROLE)
     async def reset_judges_settings(self, ctx):
         """ Resets the judges settings to the default ones.
         """
@@ -378,27 +378,27 @@ class tleers(commands.Cog):
         await ctx.send(embed=discord_common.embed_success(
             'Succesfully reset the judges settings to the default ones'))
 
-    @tle.command(brief='Show tleer settings')
+    @remind.command(brief='Show reminder settings')
     async def settings(self, ctx):
-        """Shows the tleers role, channel, times, and timezone settings."""
+        """Shows the reminders role, channel, times, and timezone settings."""
         settings = self.guild_map[ctx.guild.id]
         channel_id, role_id, before, timezone, \
             website_allowed_patterns, website_disallowed_patterns = settings
         channel = ctx.guild.get_channel(channel_id)
         role = ctx.guild.get_role(role_id)
         if channel is None:
-            raise tleersCogError('No channel set for tleers')
+            raise RemindersCogError('No channel set for reminders')
         if role is None:
-            raise tleersCogError('No role set for tleers')
+            raise RemindersCogError('No role set for reminders')
         if before is None:
-            raise tleersCogError('No tleer_times set for tleers')
+            raise RemindersCogError('No reminder_times set for reminders')
 
         subscribed_websites_str = ", ".join(
             website for website,
             patterns in website_allowed_patterns.items() if patterns)
 
         before_str = ', '.join(str(before_mins) for before_mins in before)
-        embed = discord_common.embed_success('Current tleer settings')
+        embed = discord_common.embed_success('Current reminder settings')
         embed.add_field(name='Channel', value=channel.mention)
         embed.add_field(name='Role', value=role.mention)
         embed.add_field(name='Before',
@@ -407,45 +407,45 @@ class tleers(commands.Cog):
                         value=f'{subscribed_websites_str}')
         await ctx.send(embed=embed)
 
-    def _get_tle_role(self, guild):
+    def _get_remind_role(self, guild):
         settings = self.guild_map[guild.id]
         _, role_id, _, _, _, _ = settings
         if role_id is None:
-            raise tleersCogError('No role set for tleers')
+            raise RemindersCogError('No role set for reminders')
         role = guild.get_role(role_id)
         if role is None:
-            raise tleersCogError(
-                'The role set for tleers is no longer available.')
+            raise RemindersCogError(
+                'The role set for reminders is no longer available.')
         return role
 
-    @tle.command(brief='Subscribe to contest tleers')
+    @remind.command(brief='Subscribe to contest reminders')
     async def on(self, ctx):
-        """Subscribes you to contest tleers.
-        Use 't;tle settings' to see the current settings.
+        """Subscribes you to contest reminders.
+        Use 't;remind settings' to see the current settings.
         """
-        role = self._get_tle_role(ctx.guild)
+        role = self._get_remind_role(ctx.guild)
         if role in ctx.author.roles:
             embed = discord_common.embed_neutral(
-                'You are already subscribed to contest tleers')
+                'You are already subscribed to contest reminders')
         else:
             await ctx.author.add_roles(
-                role, reason='User subscribed to contest tleers')
+                role, reason='User subscribed to contest reminders')
             embed = discord_common.embed_success(
-                'Successfully subscribed to contest tleers')
+                'Successfully subscribed to contest reminders')
         await ctx.send(embed=embed)
 
-    @tle.command(brief='Unsubscribe from contest tleers')
+    @remind.command(brief='Unsubscribe from contest reminders')
     async def off(self, ctx):
-        """Unsubscribes you from contest tleers."""
-        role = self._get_tle_role(ctx.guild)
+        """Unsubscribes you from contest reminders."""
+        role = self._get_remind_role(ctx.guild)
         if role not in ctx.author.roles:
             embed = discord_common.embed_neutral(
-                'You are not subscribed to contest tleers')
+                'You are not subscribed to contest reminders')
         else:
             await ctx.author.remove_roles(
-                role, reason='User unsubscribed from contest tleers')
+                role, reason='User unsubscribed from contest reminders')
             embed = discord_common.embed_success(
-                'Successfully unsubscribed from contest tleers')
+                'Successfully unsubscribed from contest reminders')
         await ctx.send(embed=embed)
 
     def _set_guild_setting(
@@ -471,15 +471,15 @@ class tleers(commands.Cog):
         self.guild_map[guild_id] = guild_settings
         return supported_websites, unsupported_websites
 
-    @tle.command(brief='Start contest tleers from websites.')
-    @commands.has_any_role('Admin', constants.tle_MODERATOR_ROLE)
+    @remind.command(brief='Start contest reminders from websites.')
+    @commands.has_any_role('Admin', constants.REMIND_MODERATOR_ROLE)
     async def subscribe(self, ctx, *websites: str):
-        """Start contest tleers from websites."""
+        """Start contest reminders from websites."""
 
         if all(website not in _SUPPORTED_WEBSITES for website in websites):
             supported_websites = ", ".join(_SUPPORTED_WEBSITES)
             embed = discord_common.embed_alert(
-                f'None of these websites are supported for contest tleers.'
+                f'None of these websites are supported for contest reminders.'
                 f'\nSupported websites -\n {supported_websites}.')
         else:
             guild_id = ctx.guild.id
@@ -489,22 +489,22 @@ class tleers(commands.Cog):
             subscribed_websites_str = ", ".join(subscribed)
             unsupported_websites_str = ", ".join(unsupported)
             success_str = f'Successfully subscribed from \
-                    {subscribed_websites_str} for contest tleers.'
+                    {subscribed_websites_str} for contest reminders.'
             success_str += f'\n{unsupported_websites_str} \
                 {"are" if len(unsupported)>1 else "is"} \
                 not supported.' if unsupported_websites_str else ""
             embed = discord_common.embed_success(success_str)
         await ctx.send(embed=embed)
 
-    @tle.command(brief='Stop contest tleers from websites.')
-    @commands.has_any_role('Admin', constants.tle_MODERATOR_ROLE)
+    @remind.command(brief='Stop contest reminders from websites.')
+    @commands.has_any_role('Admin', constants.REMIND_MODERATOR_ROLE)
     async def unsubscribe(self, ctx, *websites: str):
-        """Stop contest tleers from websites."""
+        """Stop contest reminders from websites."""
 
         if all(website not in _SUPPORTED_WEBSITES for website in websites):
             supported_websites = ", ".join(_SUPPORTED_WEBSITES)
             embed = discord_common.embed_alert(
-                f'None of these websites are supported for contest tleers.'
+                f'None of these websites are supported for contest reminders.'
                 f'\nSupported websites -\n {supported_websites}.')
         else:
             guild_id = ctx.guild.id
@@ -514,23 +514,23 @@ class tleers(commands.Cog):
             unsubscribed_websites_str = ", ".join(unsubscribed)
             unsupported_websites_str = ", ".join(unsupported)
             success_str = f'Successfully unsubscribed from \
-                    {unsubscribed_websites_str} for contest tleers.'
+                    {unsubscribed_websites_str} for contest reminders.'
             success_str += f'\n{unsupported_websites_str} \
                 {"are" if len(unsupported)>1 else "is"} \
                 not supported.' if unsupported_websites_str else ""
             embed = discord_common.embed_success(success_str)
         await ctx.send(embed=embed)
 
-    @tle.command(brief='Clear all tleer settings')
-    @commands.has_any_role('Admin', constants.tle_MODERATOR_ROLE)
+    @remind.command(brief='Clear all reminder settings')
+    @commands.has_any_role('Admin', constants.REMIND_MODERATOR_ROLE)
     async def clear(self, ctx):
         del self.guild_map[ctx.guild.id]
         await ctx.send(
-            embed=discord_common.embed_success('tleer settings cleared'))
+            embed=discord_common.embed_success('Reminder settings cleared'))
 
     @commands.command(brief='Set the server\'s timezone',
                       usage=' <timezone>')
-    @commands.has_any_role('Admin', constants.tle_MODERATOR_ROLE)
+    @commands.has_any_role('Admin', constants.REMIND_MODERATOR_ROLE)
     async def settz(self, ctx, timezone: str):
         """Sets the server's timezone to the given timezone.
         """
@@ -540,7 +540,7 @@ class tleers(commands.Cog):
             desc += '\n'.join(random.sample(pytz.all_timezones, 5))
             desc += '\n\nAll valid timezones can be found [here]'
             desc += f'({_PYTZ_TIMEZONES_GIST_URL})'
-            raise tleersCogError(desc)
+            raise RemindersCogError(desc)
         self.guild_map[ctx.guild.id].localtimezone = pytz.timezone(timezone)
         await ctx.send(embed=discord_common.embed_success(
             f'Succesfully set the server timezone to {timezone}'))
@@ -578,10 +578,10 @@ class tleers(commands.Cog):
                                       empty_msg='No finished contests found'
                                       )
 
-    @discord_common.send_error_if(tleersCogError)
+    @discord_common.send_error_if(RemindersCogError)
     async def cog_command_error(self, ctx, error):
         pass
 
 
 def setup(bot):
-    bot.add_cog(tleers(bot))
+    bot.add_cog(Reminders(bot))
