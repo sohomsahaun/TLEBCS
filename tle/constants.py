@@ -30,6 +30,13 @@ ALLOW_DUEL_SELF_REGISTER = False
 TLE_ADMIN = os.environ.get('TLE_ADMIN', 'Admin')
 TLE_MODERATOR = os.environ.get('TLE_MODERATOR', 'Moderator')
 
+
+# REMIND -- start
+CONTESTS_DB_FILE_PATH = os.path.join(DB_DIR, 'contests.json')
+GUILD_SETTINGS_MAP_PATH = os.path.join(DB_DIR, 'guild_settings.json')
+REMIND_MODERATOR_ROLE = os.environ.get('TLE_MODERATOR', 'Moderator')
+
+
 ALLOWED_ROLES = [
     816054311623589889,
     816055137738424350,
