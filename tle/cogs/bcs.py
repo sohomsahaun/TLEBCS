@@ -30,6 +30,7 @@ class BCS(commands.Cog):
         self.bot = bot
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
+        self.first = True
         global vjudge_db, xp_db
         xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
@@ -103,6 +104,7 @@ class BCS(commands.Cog):
                 last_role[member.id] = now_role
         
         self.update_xp_roles.start()
+        self.backup_yagpdb.start()
     
     
     @commands.Cog.listener()
@@ -476,6 +478,23 @@ class BCS(commands.Cog):
             await prize_channel.send(text)
             await self._gift(mod_channel, member, amount)
 
+    @tasks.loop(hours=24)
+    async def backup_yagpdb(self):
+        await self.bot.wait_until_ready()
+        if self.first is True:
+            self.first = False
+            return
+        
+        for i in range(3):
+            url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
+            top_users = requests.get(url).json()
+            for user in top_users:
+                mp[user['user_id']] = user['points']
+            await asyncio.sleep(1)
+        
+        file_name = f"backup_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.json"
+        json.dump(mp, open(file_name, 'w'))
+        
 
 def setup(bot):
     bot.add_cog(BCS(bot))
