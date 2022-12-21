@@ -359,6 +359,43 @@ class BCS(commands.Cog):
         if member3 != None: await self._gift(ctx.channel, member3, amount)
     
     
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
+    @bcs.command(brief='gift for collaborative contests')
+    async def giftscc(self, ctx, *, cmd_txt):
+        parsed = cmd_txt.split()
+        if len(parsed) != 3:
+            await ctx.send(f"Invalid command format. Use `bcs giftscc <@member1> <@member2> <@member3>`")
+            return
+        
+        member1 = None
+        member2 = None
+        member3 = None
+        
+        try:
+            user_id1 = (parsed[0][3:-1] if parsed[0][2] == '!' else parsed[0][2:-1]) if parsed[0][1] == '@' else parsed[0]
+            user_id2 = (parsed[1][3:-1] if parsed[1][2] == '!' else parsed[1][2:-1]) if parsed[1][1] == '@' else parsed[1]
+            user_id3 = (parsed[2][3:-1] if parsed[2][2] == '!' else parsed[2][2:-1]) if parsed[2][1] == '@' else parsed[2]
+            
+            user_id1 = int(user_id1) if user_id1.isdigit() else user_id1
+            user_id2 = int(user_id2) if user_id2.isdigit() else user_id2
+            user_id3 = int(user_id3) if user_id3.isdigit() else user_id3
+            
+            member1 = ctx.guild.get_member(user_id1)
+            member2 = ctx.guild.get_member(user_id2)
+            member3 = ctx.guild.get_member(user_id3)
+            
+        except Exception as e:
+            print(e)
+            await ctx.send(f"Invalid command format. Use `bcs giftscc <@member1> <@member2> <@member3> <amount>`")
+            return
+        
+        if member1 != None: await self._gift(ctx.channel, member1, 25)
+        await asyncio.sleep(1)
+        if member2 != None: await self._gift(ctx.channel, member2, 20)
+        await asyncio.sleep(1)
+        if member3 != None: await self._gift(ctx.channel, member3, 15)
+    
+    
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
     async def vjudge(self, ctx):
         await ctx.send_help(ctx.command)
