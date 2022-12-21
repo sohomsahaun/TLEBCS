@@ -361,10 +361,10 @@ class BCS(commands.Cog):
     
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='gift for collaborative contests')
-    async def giftscc(self, ctx, *, cmd_txt):
+    async def giftssc(self, ctx, *, cmd_txt):
         parsed = cmd_txt.split()
         if len(parsed) != 3:
-            await ctx.send(f"Invalid command format. Use `bcs giftscc <@member1> <@member2> <@member3>`")
+            await ctx.send(f"Invalid command format. Use `bcs giftssc <@member1> <@member2> <@member3>`")
             return
         
         member1 = None
@@ -386,7 +386,7 @@ class BCS(commands.Cog):
             
         except Exception as e:
             print(e)
-            await ctx.send(f"Invalid command format. Use `bcs giftscc <@member1> <@member2> <@member3> <amount>`")
+            await ctx.send(f"Invalid command format. Use `bcs giftssc <@member1> <@member2> <@member3> <amount>`")
             return
         
         if member1 != None: await self._gift(ctx.channel, member1, 25)
