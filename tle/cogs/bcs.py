@@ -492,7 +492,7 @@ class BCS(commands.Cog):
                 mp[user['user_id']] = user['points']
             await asyncio.sleep(1)
         
-        file_name = f"backup_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.json"
+        file_name = f"data/backup/backup_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.json"
         json.dump(mp, open(file_name, 'w'))
         
 
