@@ -47,8 +47,47 @@ def attach_image(embed, img_file):
     embed.set_image(url=f'attachment://{img_file.filename}')
 
 
+def color_embed(**kwargs):
+    return discord.Embed(**kwargs, color=random.choice(_CF_COLORS))
+
+
 def set_author_footer(embed, user):
     embed.set_footer(text=f'Requested by {user}', icon_url=user.avatar_url)
+
+
+def time_format(seconds):
+    seconds = int(seconds)
+    days, seconds = divmod(seconds, 86400)
+    hours, seconds = divmod(seconds, 3600)
+    minutes, seconds = divmod(seconds, 60)
+    return days, hours, minutes, seconds
+
+
+def pretty_time_format(
+        seconds,
+        *,
+        shorten=False,
+        only_most_significant=False,
+        always_seconds=False):
+    days, hours, minutes, seconds = time_format(seconds)
+    timespec = [
+        (days, 'day', 'days'),
+        (hours, 'hour', 'hours'),
+        (minutes, 'minute', 'minutes'),
+    ]
+    timeprint = [(cnt, singular, plural)
+                 for cnt, singular, plural in timespec if cnt]
+    if not timeprint or always_seconds:
+        timeprint.append((seconds, 'second', 'seconds'))
+    if only_most_significant:
+        timeprint = [timeprint[0]]
+
+    def format_(triple):
+        cnt, singular, plural = triple
+        return f'{cnt}{singular[0]}' if shorten \
+            else f'{cnt} {singular if cnt == 1 else plural}'
+
+    return ' '.join(map(format_, timeprint))
 
 
 def send_error_if(*error_cls):
@@ -120,20 +159,5 @@ def on_ready_event_once(bot):
 
 async def presence(bot):
     await bot.change_presence(activity=discord.Activity(
-        type=discord.ActivityType.listening,
-        name='your commands'))
-    await asyncio.sleep(60)
-
-    @tasks.task(name='OrzUpdate',
-               waiter=tasks.Waiter.fixed_delay(5*60))
-    async def presence_task(_):
-        while True:
-            target = random.choice([
-                member for member in bot.get_all_members()
-                if 'Purgatory' not in {role.name for role in member.roles}
-            ])
-            await bot.change_presence(activity=discord.Game(
-                name=f'{target.display_name} orz'))
-            await asyncio.sleep(10 * 60)
-
-    presence_task.start()
+        type=discord.ActivityType.watching,
+        name='clist.by'))
