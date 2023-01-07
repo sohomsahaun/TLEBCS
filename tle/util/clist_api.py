@@ -37,7 +37,8 @@ def _query_api():
     headers = {'Content-Type': 'application/json'}
     
     try:
-        resp = requests.get(url, headers)
+        resp = requests.get(url, headers=headers)
+        print(resp.status_code)
         if resp.status_code != 200:
             raise ClistApiError
         return resp.json()['objects']
