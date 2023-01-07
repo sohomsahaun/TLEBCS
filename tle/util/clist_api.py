@@ -29,10 +29,9 @@ class ClientError(ClistApiError):
 
 
 def _query_api():
-    clist_token = os.getenv('CLIST_API_TOKEN')
+    clist_token = "7a9450f4b2d149c4a17b28a9cff538c2c7a10dff"
     contests_start_time = dt.datetime.utcnow() - dt.timedelta(days=2)
     contests_start_time_string = contests_start_time.strftime("%Y-%m-%dT%H%%3A%M%%3A%S")
-    print(contests_start_time)
     url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + clist_token
 
     try:
