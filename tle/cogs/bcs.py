@@ -354,11 +354,11 @@ class BCS(commands.Cog):
         amount2 = min(35, amount // count)
         amount3 = min(30, amount // count)
         
-        if member1 != None: await self._gift(ctx.channel, member1, amount)
+        if member1 != None: await self._gift(ctx.channel, member1, amount1)
         await asyncio.sleep(1)
-        if member2 != None: await self._gift(ctx.channel, member2, amount)
+        if member2 != None: await self._gift(ctx.channel, member2, amount2)
         await asyncio.sleep(1)
-        if member3 != None: await self._gift(ctx.channel, member3, amount)
+        if member3 != None: await self._gift(ctx.channel, member3, amount3)
     
     
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
