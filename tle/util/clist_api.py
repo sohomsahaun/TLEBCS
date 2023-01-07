@@ -29,17 +29,15 @@ class ClientError(ClistApiError):
 
 
 def _query_api():
-    clist_token = "7a9450f4b2d149c4a17b28a9cff538c2c7a10dff"
+    clist_token = os.environ.get('CLIST_API_TOKEN')
     contests_start_time = dt.datetime.utcnow() - dt.timedelta(days=2)
     contests_start_time_string = contests_start_time.strftime("%Y-%m-%dT%H%%3A%M%%3A%S")
-    url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + clist_token
 
-    print(url)
+    url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + clist_token
+    headers = {'Content-Type': 'application/json''}
     
     try:
-        resp = requests.get(url)
-        print(resp.status_code)
-        print(resp.json()['objects'])
+        resp = requests.get(url, headers)
         if resp.status_code != 200:
             raise ClistApiError
         return resp.json()['objects']
