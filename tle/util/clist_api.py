@@ -33,12 +33,11 @@ def _query_api():
     contests_start_time = dt.datetime.utcnow() - dt.timedelta(days=2)
     contests_start_time_string = contests_start_time.strftime("%Y-%m-%dT%H%%3A%M%%3A%S")
 
-    url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + clist_token
-    headers = {'Content-Type': 'application/json'}
+    url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + f"username=BCS&api_key={clist_token}"
+    headers = {'Content-Type': 'application/json; charset=utf-8'}
     
     try:
         resp = requests.get(url, headers=headers)
-        print(resp.status_code)
         if resp.status_code != 200:
             raise ClistApiError
         return resp.json()['objects']
