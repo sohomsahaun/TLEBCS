@@ -34,7 +34,7 @@ def _query_api():
     contests_start_time_string = contests_start_time.strftime("%Y-%m-%dT%H%%3A%M%%3A%S")
 
     url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + clist_token
-    headers = {'Content-Type': 'application/json''}
+    headers = {'Content-Type': 'application/json'}
     
     try:
         resp = requests.get(url, headers)
