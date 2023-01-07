@@ -349,8 +349,10 @@ class BCS(commands.Cog):
         if member1 != None: count += 1
         if member2 != None: count += 1
         if member3 != None: count += 1
-        
-        amount = min(30, amount // count)
+
+        amount1 = min(40, amount // count)
+        amount2 = min(35, amount // count)
+        amount3 = min(30, amount // count)
         
         if member1 != None: await self._gift(ctx.channel, member1, amount)
         await asyncio.sleep(1)
