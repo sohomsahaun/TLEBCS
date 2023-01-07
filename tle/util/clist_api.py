@@ -10,7 +10,7 @@ from discord.ext import commands
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
-URL_BASE = 'https://clist.by/api/v2/contest/'
+URL_BASE = 'https://clist.by/api/v1/contest/'
 _CLIST_API_TIME_DIFFERENCE = 30 * 60  # seconds
 
 
@@ -34,6 +34,8 @@ def _query_api():
     contests_start_time_string = contests_start_time.strftime("%Y-%m-%dT%H%%3A%M%%3A%S")
     url = URL_BASE + '?limit=200&start__gte=' + contests_start_time_string + '&' + clist_token
 
+    print(url)
+    
     try:
         resp = requests.get(url)
         if resp.status_code != 200:
