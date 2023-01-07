@@ -38,6 +38,8 @@ def _query_api():
     
     try:
         resp = requests.get(url)
+        print(resp.status_code)
+        print(resp.json()['objects'])
         if resp.status_code != 200:
             raise ClistApiError
         return resp.json()['objects']
