@@ -307,28 +307,31 @@ class Handles(commands.Cog):
                     await self._update_ranks_all(guild)
             channel_id = cf_common.user_db.get_rankup_channel(guild.id)
             channel = guild.get_channel(channel_id)
-            if channel is not None:
-                with contextlib.suppress(HandleCogError):
-                    embeds = self._make_rankup_embeds(guild, contest, change_by_handle)
-                    for embed in embeds:
-                        await channel.send(embed=embed)
+            
+            try:
+                if channel is not None:
+                    with contextlib.suppress(HandleCogError):
+                        embeds = self._make_rankup_embeds(guild, contest, change_by_handle)
+                        for embed in embeds:
+                            await channel.send(embed=embed)
+                            
+                        class EmptyContext:
+                            pass
+                        ctx = EmptyContext()
+                        ctx.channel = channel
+                        ctx.guild = channel.guild
                         
-                    class EmptyContext:
-                        pass
-                    ctx = EmptyContext()
-                    ctx.channel = channel
-                    ctx.guild = channel.guild
-                    
-                    cmd = self.bot.get_command('ranklist')
-                    await cmd.__call__(ctx, contest.id)
-                    
-                    ctx = EmptyContext()
-                    ctx.channel = channel
-                    ctx.guild = channel.guild
-                    
-                    cmd2 = self.bot.get_command('bcs contest_update')
-                    await cmd2.__call__(ctx, contest.id, contest_name=contest.name)
-                    
+                        cmd = self.bot.get_command('ranklist')
+                        await cmd.__call__(ctx, contest.id)
+                        
+                        ctx = EmptyContext()
+                        ctx.channel = channel
+                        ctx.guild = channel.guild
+                        
+                        cmd2 = self.bot.get_command('bcs contest_update')
+                        await cmd2.__call__(ctx, contest.id, contest_name=contest.name)
+            except Exception as e:
+                await self.bot.sos(self.bot, e)
                     
 
         await asyncio.gather(*(update_for_guild(guild) for guild in self.bot.guilds),
