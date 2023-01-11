@@ -452,6 +452,7 @@ class RatingChangesCache:
                      waiter=tasks.Waiter.fixed_delay(_RELOAD_DELAY))
     async def _monitor_task(self, _):
         print("HERE")
+        print(contest.id for contest in self.monitored_contests)
         # self.monitored_contests = [
         #     contest for contest in self.monitored_contests
         #     if self.is_newly_finished_without_rating_changes(contest)
