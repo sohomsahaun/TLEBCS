@@ -28,10 +28,24 @@ _STANDINGS_PAGINATE_WAIT_TIME = 2 * 60
 _WATCHING_RATED_VC_WAIT_TIME = 5 * 60  # seconds
 _RATED_VC_EXTRA_TIME = 10 * 60  # seconds
 _MIN_RATED_CONTESTANTS_FOR_RATED_VC = 50
+_CONTEST_PAGINATE_WAIT_TIME = 5 * 60
+_FINISHED_CONTESTS_LIMIT = 5
+
 
 class ContestCogError(commands.CommandError):
     pass
 
+
+def _contest_start_time_format(contest, tz):
+    start = dt.datetime.fromtimestamp(contest.startTimeSeconds, tz)
+    return f'{start.strftime("%d %b %y, %H:%M")} {tz}'
+
+def _contest_duration_format(contest):
+    duration_days, duration_hrs, duration_mins, _ = cf_common.time_format(contest.durationSeconds)
+    duration = f'{duration_hrs}h {duration_mins}m'
+    if duration_days > 0:
+        duration = f'{duration_days}d ' + duration
+    return duration
 
 def _get_ongoing_vc_participants():
     """ Returns a set containing the `member_id`s of users who are registered in an ongoing vc.

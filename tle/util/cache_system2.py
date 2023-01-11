@@ -56,9 +56,6 @@ class ContestCache:
         self.next_delay = None
 
         self.logger = logging.getLogger(self.__class__.__name__)
-        
-        global flag
-        flag = 0
 
     async def run(self):
         await self._try_disk()
@@ -420,25 +417,12 @@ class RatingChangesCache:
         # A contest also has empty list if it is unrated. We assume that is the case if
         # _RATED_DELAY time has passed since the contest end.
 
-        # to_monitor = [
-        #     contest for contest in
-        #     self.cache_master.contest_cache.contests_by_phase['FINISHED'] 
-        #     if self.is_newly_finished_without_rating_changes(contest)
-        #     and not _is_blacklisted(contest)
-        #     ]
-        
-        # DEBUG
-        global flag
-        if flag == 0:
-            to_monitor = [
-                contest for contest in
-                self.cache_master.contest_cache.contests_by_phase['FINISHED'] 
-                if int(contest.id) in [1775, 1783, 1768, 1779]
+        to_monitor = [
+            contest for contest in
+            self.cache_master.contest_cache.contests_by_phase['FINISHED'] 
+            if self.is_newly_finished_without_rating_changes(contest)
+            and not _is_blacklisted(contest)
             ]
-            flag = 1
-        else :
-            to_monitor = []
-        # DEBUG end. remove flag variable 
                  
         cur_ids = {contest.id for contest in self.monitored_contests}
         new_ids = {contest.id for contest in to_monitor}
@@ -453,13 +437,11 @@ class RatingChangesCache:
     @tasks.task_spec(name='RatingChangesCacheUpdate.MonitorNewlyFinishedContests',
                      waiter=tasks.Waiter.fixed_delay(_RELOAD_DELAY))
     async def _monitor_task(self, _):
-        print("HERE")
-        print(contest.id for contest in self.monitored_contests)
-        # self.monitored_contests = [
-        #     contest for contest in self.monitored_contests
-        #     if self.is_newly_finished_without_rating_changes(contest)
-        #     and not _is_blacklisted(contest)
-        # ]
+        self.monitored_contests = [
+            contest for contest in self.monitored_contests
+            if self.is_newly_finished_without_rating_changes(contest)
+            and not _is_blacklisted(contest)
+        ]
 
         if not self.monitored_contests:
             self.logger.info('Rated changes fetched for contests that were being monitored.')
