@@ -452,7 +452,7 @@ async def _needs_fixing(handles):
 
 
 async def _resolve_redirect(handle):
-    url = 'http://codeforces.com/profile/' + handle
+    url = 'https://codeforces.com/profile/' + handle
     async with _session.head(url) as r:
         if r.status == 200:
             return handle
