@@ -57,7 +57,8 @@ class ContestCache:
 
         self.logger = logging.getLogger(self.__class__.__name__)
         
-        self.flag = 0
+        global flag
+        flag = 0
 
     async def run(self):
         await self._try_disk()
@@ -427,13 +428,14 @@ class RatingChangesCache:
         #     ]
         
         # DEBUG
-        if self.flag == 0:
+        global flag
+        if flag == 0:
             to_monitor = [
                 contest for contest in
                 self.cache_master.contest_cache.contests_by_phase['FINISHED'] 
                 if int(contest.id) in [1775, 1783, 1768, 1779]
             ]
-            self.flag = 1
+            flag = 1
         else :
             to_monitor = []
         # DEBUG end. remove flag variable 
