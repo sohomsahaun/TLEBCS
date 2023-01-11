@@ -529,12 +529,14 @@ class BCS(commands.Cog):
             self.first = False
             return
         
+        mp = dict()
+        
         for i in range(3):
             url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
             top_users = requests.get(url).json()
             for user in top_users:
                 mp[user['user_id']] = user['points']
-            await asyncio.sleep(1)
+            await asyncio.sleep(3)
         
         file_name = f"data/backup/backup_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.json"
         json.dump(mp, open(file_name, 'w'))
