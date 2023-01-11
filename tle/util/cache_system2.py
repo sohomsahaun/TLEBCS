@@ -451,11 +451,11 @@ class RatingChangesCache:
     @tasks.task_spec(name='RatingChangesCacheUpdate.MonitorNewlyFinishedContests',
                      waiter=tasks.Waiter.fixed_delay(_RELOAD_DELAY))
     async def _monitor_task(self, _):
-        self.monitored_contests = [
-            contest for contest in self.monitored_contests
-            if self.is_newly_finished_without_rating_changes(contest)
-            and not _is_blacklisted(contest)
-        ]
+        # self.monitored_contests = [
+        #     contest for contest in self.monitored_contests
+        #     if self.is_newly_finished_without_rating_changes(contest)
+        #     and not _is_blacklisted(contest)
+        # ]
 
         if not self.monitored_contests:
             self.logger.info('Rated changes fetched for contests that were being monitored.')
