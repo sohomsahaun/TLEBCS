@@ -19,8 +19,8 @@ REP_BOT_ID = int(environ.get('REP_BOT_ID'))
 SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
-BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID'))
-TOTAL_BYTECOINS_CHANNEL_ID = int(environ.get('TOTAL_BYTECOINS_CHANNEL_ID'))
+BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID',))
+TOTAL_BYTECOINS_CHANNEL_ID = int(environ.get('TOTAL_BYTECOINS_CHANNEL_ID', 0))
 
 last_role = {}
 vjudge_db = None
@@ -471,8 +471,10 @@ class BCS(commands.Cog):
         
     
     async def _total_coins(self):
-        if TOTAL_BYTECOINS_CHANNEL_ID is None:
+        channel = self.bot.get_channel(TOTAL_BYTECOINS_CHANNEL_ID)
+        if channel is None:
             return
+        
         coins = 0
         for i in range(5):
             url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
@@ -480,7 +482,6 @@ class BCS(commands.Cog):
             for user in resp:
                 coins += user['coins']
                 
-        channel = self.bot.get_channel(TOTAL_BYTECOINS_CHANNEL_ID)
         await channel.edit(name=f"Total ByteCoins: {coins}")
     
     
