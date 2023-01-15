@@ -7,7 +7,7 @@ from collections import namedtuple, deque, defaultdict
 import aiohttp
 
 from discord.ext import commands
-import util.codeforces_common as cf_common
+import tle.util.codeforces_common as cf_common
 
 
 API_BASE_URL = 'https://codeforces.com/api/'
