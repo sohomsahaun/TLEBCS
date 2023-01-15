@@ -19,6 +19,7 @@ SELFBOT_TOKEN = environ.get('SELFBOT_TOKEN')
 MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
 BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID'))
+TOTAL_BYTECOINS_CHANNEL_ID = int(environ.get('TOTAL_BYTECOINS_CHANNEL_ID'))
 
 last_role = {}
 vjudge_db = None
@@ -468,6 +469,24 @@ class BCS(commands.Cog):
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
         
     
+    async def _total_coins(self):
+        coins = 0
+        for i in range(5):
+            url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
+            resp = requests.get(url).json()
+            for user in resp:
+                coins += user['coins']
+                
+        channel = self.bot.get_channel(TOTAL_BYTECOINS_CHANNEL_ID)
+        await channel.edit(name=f"Total ByteCoins: {coins}")
+    
+    
+    @tasks.loop(minutes=30)
+    async def update_total_coins(self):
+        await self.bot.wait_until_ready()
+        await self._total_coins()
+    
+    
     @tasks.loop(minutes=5)
     async def update_xp_roles(self):
         await self.bot.wait_until_ready()
@@ -515,6 +534,7 @@ class BCS(commands.Cog):
             text += f" (+{amount} Bytecoins)"
             await prize_channel.send(text)
             await self._gift(mod_channel, member, amount)
+
 
     @tasks.loop(hours=24)
     async def backup_yagpdb(self):
