@@ -471,6 +471,8 @@ class BCS(commands.Cog):
         
     
     async def _total_coins(self):
+        if TOTAL_BYTECOINS_CHANNEL_ID is None:
+            return
         coins = 0
         for i in range(5):
             url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
