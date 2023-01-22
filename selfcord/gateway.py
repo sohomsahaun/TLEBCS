@@ -493,7 +493,7 @@ class DiscordWebSocket:
         except KeyError:
             log.debug('Unknown event %s.', event)
         else:
-            log.info('Parsing event %s.', event)
+            log.debug('Parsing event %s.', event)
             func(data)
 
         # remove the dispatched listeners
