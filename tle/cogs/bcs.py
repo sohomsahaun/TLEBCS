@@ -241,7 +241,7 @@ class BCS(commands.Cog):
             
             new_points = now_points + add_bytecoins[count]
             await self_mod_channel.send(f"-setrep {member.mention} {new_points}")
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(5)
             
             description += now
             count += 1
@@ -252,9 +252,9 @@ class BCS(commands.Cog):
         
         await channel.send(embed=embed)
         
-        for member in prized:
-            await self._get_user_bytecoins(member)
-            await asyncio.sleep(2.5)
+        # for member in prized:
+        #     await self._get_user_bytecoins(member)
+        #     await asyncio.sleep(2.5)
     
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id, *, contest_name):
