@@ -119,3 +119,5 @@ pip-wheel-metadata/
 
 # test
 emne.py
+backup/
+commands
