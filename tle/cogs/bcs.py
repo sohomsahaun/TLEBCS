@@ -38,6 +38,11 @@ class BCS(commands.Cog):
         xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
         
+        async def sos(bot, exception):
+            mod_channel = bot.get_channel(MOD_CHANNEL_ID)
+            await mod_channel.send(f"```{str(exception)}```")
+
+        self.bot.sos = sos
         
     async def _init_roles(self):
         guild = self.bot.get_guild(GUILD_ID)
