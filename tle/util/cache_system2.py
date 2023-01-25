@@ -433,7 +433,7 @@ class RatingChangesCache:
             to_monitor = [
                 contest for contest in
                 self.cache_master.contest_cache.contests_by_phase['FINISHED'] 
-                if int(contest.id) in [1775, 1783, 1768, 1779]
+                if int(contest.id) in [1792]
             ]
             flag = 1
         else:
