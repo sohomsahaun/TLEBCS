@@ -114,6 +114,7 @@ class BCS(commands.Cog):
         
         self.update_xp_roles.start()
         self.backup_yagpdb.start()
+        self.update_total_coins.start()
     
     
     @commands.Cog.listener()
