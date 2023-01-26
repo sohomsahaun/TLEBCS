@@ -495,7 +495,7 @@ class BCS(commands.Cog):
             url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
             resp = requests.get(url).json()
             for user in resp:
-                coins += user['coins']
+                coins += user['points']
         
         value = await self._get_bytecoin_value()
                 
