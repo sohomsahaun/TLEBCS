@@ -491,12 +491,16 @@ class BCS(commands.Cog):
             return
         
         coins = 0
+        mp = dict()
         for i in range(5):
             url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
             resp = requests.get(url).json()
             for user in resp:
-                coins += user['points']
+                mp[user['id']] = user['points']
         
+        for user_id, points in mp.items():
+            coins += points
+            
         value = await self._get_bytecoin_value()
                 
         await channel.edit(name=f"TVL: {value*coins:.2f} BDT (Total Value)")
