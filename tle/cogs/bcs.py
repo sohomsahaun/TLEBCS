@@ -503,7 +503,7 @@ class BCS(commands.Cog):
             
         value = await self._get_bytecoin_value()
                 
-        await channel.edit(name=f"Total Money: {value*coins:.2f} BDT")
+        await channel.edit(name=f"Total BDT: {value*coins:.2f}")
         
     
     @tasks.loop(minutes=30)
