@@ -22,6 +22,7 @@ MOD_CHANNEL_ID = int(environ.get('MOD_CHANNEL_ID'))
 BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
 BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID',))
 TOTAL_BYTECOINS_CHANNEL_ID = int(environ.get('TOTAL_BYTECOINS_CHANNEL_ID', 0))
+BYTECOIN_VALUE_CHANNEL_ID = int(environ.get('BYTECOIN_VALUE_CHANNEL_ID', 0))
 
 last_role = {}
 vjudge_db = None
@@ -476,6 +477,13 @@ class BCS(commands.Cog):
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
         
     
+    async def _get_bytecoin_value(self):
+        bytecoin_value_channel = self.bot.get_channel(BYTECOIN_VALUE_CHANNEL_ID)
+        name = bytecoin_value_channel.name
+        value = float(name.split('=')[1].split(' ')[1])
+        return value
+    
+        
     async def _total_coins(self):
         channel = self.bot.get_channel(TOTAL_BYTECOINS_CHANNEL_ID)
         if channel is None:
@@ -487,9 +495,11 @@ class BCS(commands.Cog):
             resp = requests.get(url).json()
             for user in resp:
                 coins += user['coins']
+        
+        value = await self._get_bytecoin_value()
                 
-        await channel.edit(name=f"Total ByteCoins: {coins}")
-    
+        await channel.edit(name=f"TVL: {value*coins:.2f} BDT (Total Value)")
+        
     
     @tasks.loop(minutes=30)
     async def update_total_coins(self):
