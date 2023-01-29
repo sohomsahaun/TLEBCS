@@ -96,12 +96,14 @@ async def _send_reminder_at(channel, role, contests, before_secs, send_time,
     labels = 'day hr min sec'.split()
     before_str = ' '.join(make(value, label)
                           for label, value in zip(labels, values) if value > 0)
-    desc = f'About to start in {before_str}'
+    desc = f'{role.mention}\n'
+    desc += f'About to start in {before_str}'
     embed = discord_common.color_embed(description=desc)
-    for name, value in _get_embed_fields_from_contests(
-            contests, localtimezone):
+    for name, value in _get_embed_fields_from_contests(contests, localtimezone):
         embed.add_field(name=name, value=value)
-    await channel.send(role.mention, embed=embed)
+        
+    text = f"in {before_str}\n{'\n'.join([contest.name for contest in contests])}"
+    await channel.send(text, embed=embed)
 
 _WEBSITE_ALLOWED_PATTERNS = defaultdict(list)
 _WEBSITE_ALLOWED_PATTERNS['codeforces.com'] = ['']
