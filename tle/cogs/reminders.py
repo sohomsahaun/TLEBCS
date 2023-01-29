@@ -101,8 +101,9 @@ async def _send_reminder_at(channel, role, contests, before_secs, send_time,
     embed = discord_common.color_embed(description=desc)
     for name, value in _get_embed_fields_from_contests(contests, localtimezone):
         embed.add_field(name=name, value=value)
-        
-    text = f"in {before_str}\n{'\n'.join([contest.name for contest in contests])}"
+    
+    nl = '\n'
+    text = f"in {before_str}\n{nl.join([contest.name for contest in contests])}"
     await channel.send(text, embed=embed)
 
 _WEBSITE_ALLOWED_PATTERNS = defaultdict(list)
