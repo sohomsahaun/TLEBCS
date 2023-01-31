@@ -481,7 +481,7 @@ class BCS(commands.Cog):
     async def _get_bytecoin_value(self):
         bytecoin_value_channel = self.bot.get_channel(BYTECOIN_VALUE_CHANNEL_ID)
         name = bytecoin_value_channel.name
-        value = float(name.split('=')[1].split(' ')[1])
+        value = float(name.split(':')[1].split(' ')[1])
         return value
     
         
