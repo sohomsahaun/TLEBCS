@@ -1,5 +1,5 @@
 import time
-import pysqlite3
+import sqlite3
 
 # - contestant
 # - id
@@ -28,7 +28,7 @@ import pysqlite3
 
 class LeagueDBConn:
     def __init__(self, db_path):
-        self.conn = pysqlite3.connect(db_path)
+        self.conn = sqlite3.connect(db_path)
         self.c = self.conn.cursor()
         self.create_tables()
 
@@ -78,7 +78,8 @@ class LeagueDBConn:
     
     def add_contest(self, contest_real_id, contest_type):
         timestamp = int(time.time())
-        self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?) returning id;', (contest_real_id, contest_type, timestamp))
+        self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?)', (contest_real_id, contest_type, timestamp))
+        self.c.execute('SELECT id FROM contest WHERE contest_real_id = ? AND type = ? AND timestamp = ?', (contest_real_id, contest_type, timestamp))
         contest_id = self.c.fetchone()[0]
         self.conn.commit()
         return contest_id
