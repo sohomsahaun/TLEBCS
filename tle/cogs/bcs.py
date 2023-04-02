@@ -630,7 +630,7 @@ class BCS(commands.Cog):
         await ctx.send("New league started.")
         
         channel = self.bot.get_channel(LEAGUE_CHANNEL_ID)
-        await channel.edit(name=f"BPL Season: {league_db.`get_season("BPL")}")
+        await channel.edit(name=f"BPL Season: {league_db.get_season('BPL')}")
     
     
     async def cf_update(self, participated, rank, contest_id, contest_name):
