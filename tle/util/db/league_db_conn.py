@@ -30,6 +30,7 @@ class LeagueDBConn:
     def __init__(self, db_path):
         self.conn = sqlite3.connect(db_path)
         self.c = self.conn.cursor()
+        self.create_tables()
 
     def create_tables(self):
         self.c.execute('''CREATE TABLE IF NOT EXISTS contestant
