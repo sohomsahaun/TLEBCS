@@ -23,6 +23,7 @@ BYTECOIN_CHANNEL_ID = int(environ.get('BYTECOIN_CHANNEL_ID'))
 BCS_PRIZES_CHANNEL_ID = int(environ.get('BCS_PRIZES_CHANNEL_ID',))
 TOTAL_BYTECOINS_CHANNEL_ID = int(environ.get('TOTAL_BYTECOINS_CHANNEL_ID', 0))
 BYTECOIN_VALUE_CHANNEL_ID = int(environ.get('BYTECOIN_VALUE_CHANNEL_ID', 0))
+LEAGUE_SEASON_CHANNEL_ID = int(environ.get('LEAGUE_SEASON_CHANNEL_ID', 0))
 
 last_role = {}
 vjudge_db = None
@@ -35,9 +36,11 @@ class BCS(commands.Cog):
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
         self.first = True
-        global vjudge_db, xp_db
+        self.league_first = True
+        global vjudge_db, xp_db, league_db
         xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
+        league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
         
         async def sos(bot, exception):
             mod_channel = bot.get_channel(MOD_CHANNEL_ID)
@@ -111,10 +114,11 @@ class BCS(commands.Cog):
                     break
             if now_role is not None:
                 last_role[member.id] = now_role
-        
-        self.update_xp_roles.start()
+
         self.backup_yagpdb.start()
+        self.update_xp_roles.start()
         self.update_total_coins.start()
+        self.populate_contestants.start()
     
     
     @commands.Cog.listener()
@@ -206,6 +210,8 @@ class BCS(commands.Cog):
             participated.append(handle_to_id[coder['handle']])
             rank[participated[-1]] = coder['rank']
             id_to_handle[participated[-1]] = coder['handle']
+        
+        await self.cf_update(participated, rank, contest_id, contest_name)
         
         mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
         
@@ -580,6 +586,76 @@ class BCS(commands.Cog):
         file_name = f"data/backup/backup_{datetime.datetime.now().strftime('%Y-%m-%d_%H-%M-%S')}.json"
         json.dump(mp, open(file_name, 'w'))
         
+    #################################################
+    ######### LEAGUE AND STUFFS START HERE #########
+    #################################################
+    
+    @tasks.loop(hours=24)
+    async def populate_contestants(self):
+        if self.league_first is True:
+            self.league_first = False
+            return
 
+        guild = self.bot.get_guild(GUILD_ID)
+        members = await guild.fetch_members().flatten()
+
+        for member in members:
+            if member.bot:
+                continue
+            
+            role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
+            if len(role) != 1: continue
+            
+            league_db.add_contestant(member.id, role[0])
+    
+    @commands.group(brief='league commands', invoke_without_command=True)
+    async def league(self, ctx):
+        await ctx.send_help(ctx.command)
+        
+    @league.command(brief='start a new league')
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
+    async def new(self, ctx):
+        await ctx.send("Are you sure you want to start a new league? (y/n)")
+        try:
+            msg = await self.bot.wait_for('message', timeout=30.0, check=lambda m: m.author == ctx.author and m.channel == ctx.channel)
+        except asyncio.TimeoutError:
+            await ctx.send("Timed out.")
+            return
+        
+        if msg.content.lower() != 'y':
+            await ctx.send("Aborted.")
+            return
+        
+        league_db.start_new_league()
+        await ctx.send("New league started.")
+        
+        channel = self.bot.get_channel(LEAGUE_CHANNEL_ID)
+        await channel.edit(name=f"BPL Season: {league_db.get_season()}")
+    
+    
+    async def cf_update(self, participated, rank, contest_id, contest_name):
+        # this id is the incremental id of the contest in the database
+        id = league_db.add_contest(contest_id, "CodeForces")
+        
+        ranklist = []
+        
+        guild = self.bot.get_guild(GUILD_ID)
+        for user_id in participated:
+            member = guild.get_member(int(user_id))
+            if member is None: continue
+            if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
+            ranklist.append(user_id)
+        
+        for (i, user_id) in enumerate(ranklist):
+            if any(x in contest_name.lower() for x in ["div. 3", "div. 4"]):
+                points = 0
+            else:
+                points = int(ceil(2700.0 / (i + 9)))
+                
+            league_db.add_contest_result(user_id, id, rank[user_id], points)
+                
+            
+        
+            
 def setup(bot):
     bot.add_cog(BCS(bot))

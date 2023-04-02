@@ -1,0 +1,84 @@
+import time
+import sqlite3
+
+# - contestant
+# - id
+# - university : take from uni role, None if not set
+
+# - league
+# - id : auto inc
+# - type : BPL, BCL, UCL ..
+# - season : which season
+# - season_start_time
+# - season_end_time
+
+# - contest
+# - id : auto inc
+# - contest_real_id : (e.g.  392343 for  https://vjudge.net/contest/392343)
+# - type : Codeforces, SSC, CC, IUPC
+# - timestamp : contest time
+
+
+# - contest_result
+# - id : auto inc
+# - contestant_id: foreign key from contestant table
+# - contest_id: foreign key from contest table
+# - rank
+# - point
+
+class LeagueDBConn:
+    def __init__(self, db_path):
+        self.conn = sqlite3.connect(db_path)
+        self.c = self.conn.cursor()
+
+    def create_tables(self):
+        self.c.execute('''CREATE TABLE IF NOT EXISTS contestant
+             (id integer primary key, university text)''')
+        self.c.execute('''CREATE TABLE IF NOT EXISTS league
+             (id integer primary key, type text, season integer, season_start_time integer, season_end_time integer)''')
+        self.c.execute('''CREATE TABLE IF NOT EXISTS contest
+             (id integer primary key, contest_real_id integer, type text, timestamp integer)''')
+        self.c.execute('''CREATE TABLE IF NOT EXISTS contest_result (
+            id integer primary key, 
+            contestant_id integer,
+            contest_id integer, 
+            rank integer, 
+            point integer,
+            foreign key(contestant_id) references contestant(id),
+            foreign key(contest_id) references contest(id)
+        )
+        ''')
+        self.conn.commit()
+        
+    def add_contestant(self, contestant_id, university):
+        self.c.execute('INSERT OR REPLACE INTO contestant (id, university) VALUES (?, ?)', (contestant_id, university))
+        
+    def start_new_league(self, league_type, season):
+        self.c.execute('SELECT MAX(id) FROM league')
+        last_league_id = self.c.fetchone()[0]
+        if last_league_id:
+            self.c.execute('UPDATE league SET season_end_time = ? WHERE id = ?', (int(time.time()), last_league_id))
+        
+        season_start_time = int(time.time())
+        self.c.execute('INSERT INTO league (type, season, season_start_time) VALUES (?, ?, ?)', (league_type, season, season_start_time))
+        self.conn.commit()
+    
+    def add_contest(self, contest_real_id, contest_type):
+        timestamp = int(time.time())
+        self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?)', (contest_real_id, contest_type, timestamp))
+        self.conn.commit()
+        
+    def get_season(self):
+        self.c.execute('SELECT season FROM league ORDER BY id DESC LIMIT 1')
+        return self.c.fetchone()[0]
+    
+    def add_contest(self, contest_real_id, contest_type):
+        timestamp = int(time.time())
+        self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?) returning id', (contest_real_id, contest_type, timestamp))
+        contest_id = self.c.fetchone()[0]
+        self.conn.commit()
+        return contest_id
+        
+    def add_contest_result(self, contestant_id, contest_id, rank, point):
+        self.c.execute('INSERT INTO contest_result (contestant_id, contest_id, rank, point) VALUES (?, ?, ?, ?)', (contestant_id, contest_id, rank, point))
+        self.conn.commit()

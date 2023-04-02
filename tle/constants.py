@@ -12,6 +12,7 @@ USER_DB_FILE_PATH = os.path.join(DB_DIR, 'user.db')
 CACHE_DB_FILE_PATH = os.path.join(DB_DIR, 'cache.db')
 VJUDGE_DB_FILE_PATH = os.path.join(DB_DIR, 'vjudge.db')
 XP_DB_FILE_PATH = os.path.join(DB_DIR, 'xp.db')
+LEAGUE_DB_FILE_PATH = os.path.join(DB_DIR, 'league.db')
 
 FONTS_DIR = os.path.join(ASSETS_DIR, 'fonts')
 
