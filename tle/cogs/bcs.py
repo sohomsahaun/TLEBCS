@@ -1,5 +1,6 @@
 from os import environ
 
+import math
 import json
 import requests
 import asyncio
@@ -666,7 +667,7 @@ class BCS(commands.Cog):
             if any(x in contest_name.lower() for x in ["div. 3", "div. 4"]):
                 points = 0
             else:
-                points = int(ceil(2700.0 / (i + 9)))
+                points = int(math.ceil(2700.0 / (i + 9)))
                 
             league_db.add_contest_result(user_id, id, rank[user_id], points)
         
