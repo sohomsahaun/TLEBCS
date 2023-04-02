@@ -266,14 +266,25 @@ class BCS(commands.Cog):
     
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id, *, contest_name):
-        class EmptyContext:
-            pass
-        ctx2 = EmptyContext()
-        ctx2.channel = ctx.channel
-        ctx2.guild = ctx.channel.guild
+        url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}'
+        res = requests.get(url).json()
         
-        cmd = self.bot.get_command('bcs contest_update')
-        await cmd.__call__(ctx2, contest_id, contest_name=contest_name)
+        coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
+        handle_to_id = {}
+        
+        for coder in coders:
+            handle_to_id[coder[1]] = coder[0]
+        
+        rank = {}
+        participated = []
+        id_to_handle = {}
+        for coder in res['result']:
+            if coder['handle'] not in handle_to_id: continue
+            participated.append(handle_to_id[coder['handle']])
+            rank[participated[-1]] = coder['rank']
+            id_to_handle[participated[-1]] = coder['handle']
+        
+        await self.cf_update(participated, rank, contest_id, contest_name)
     
     
     async def _get_user_bytecoins(self, member: discord.Member):
@@ -592,9 +603,9 @@ class BCS(commands.Cog):
     
     @tasks.loop(hours=24)
     async def populate_contestants(self):
-        # if self.league_first is True:
-        #     self.league_first = False
-        #     return
+        if self.league_first is True:
+            self.league_first = False
+            return
         
         print("START")
 
@@ -638,6 +649,7 @@ class BCS(commands.Cog):
     
     
     async def cf_update(self, participated, rank, contest_id, contest_name):
+        print("START CF UPDATE")
         # this id is the incremental id of the contest in the database
         id = league_db.add_contest(contest_id, "CodeForces")
         
@@ -657,6 +669,8 @@ class BCS(commands.Cog):
                 points = int(ceil(2700.0 / (i + 9)))
                 
             league_db.add_contest_result(user_id, id, rank[user_id], points)
+        
+        print("DONE CF UPDATE")
                 
             
         
