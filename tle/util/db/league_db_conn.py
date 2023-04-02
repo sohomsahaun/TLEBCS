@@ -54,7 +54,7 @@ class LeagueDBConn:
         self.c.execute('INSERT OR REPLACE INTO contestant (id, university) VALUES (?, ?)', (contestant_id, university))
         
     def start_new_league(self, league_type, season):
-        self.c.execute('SELECT MAX(id) FROM league')
+        self.c.execute('SELECT MAX(id) FROM league WHERE type = ?', (league_type,))
         last_league_id = self.c.fetchone()[0]
         if last_league_id:
             self.c.execute('UPDATE league SET season_end_time = ? WHERE id = ?', (int(time.time()), last_league_id))
@@ -68,9 +68,12 @@ class LeagueDBConn:
         self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?)', (contest_real_id, contest_type, timestamp))
         self.conn.commit()
         
-    def get_season(self):
-        self.c.execute('SELECT season FROM league ORDER BY id DESC LIMIT 1')
-        return self.c.fetchone()[0]
+    def get_season(self, league_type):
+        self.c.execute('SELECT MAX(season) FROM league WHERE type = ?', (league_type,))
+        season = self.c.fetchone()[0]
+        if season is None:
+            season = 0
+        return season
     
     def add_contest(self, contest_real_id, contest_type):
         timestamp = int(time.time())
