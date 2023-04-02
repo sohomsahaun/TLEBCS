@@ -629,7 +629,7 @@ class BCS(commands.Cog):
         league_db.start_new_league("BPL", league_db.get_season("BPL")+1)
         await ctx.send("New league started.")
         
-        channel = self.bot.get_channel(LEAGUE_CHANNEL_ID)
+        channel = self.bot.get_channel(LEAGUE_SEASON_CHANNEL_ID)
         await channel.edit(name=f"BPL Season: {league_db.get_season('BPL')}")
     
     
