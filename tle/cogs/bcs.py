@@ -592,9 +592,9 @@ class BCS(commands.Cog):
     
     @tasks.loop(hours=24)
     async def populate_contestants(self):
-        if self.league_first is True:
-            self.league_first = False
-            return
+        # if self.league_first is True:
+        #     self.league_first = False
+        #     return
 
         guild = self.bot.get_guild(GUILD_ID)
         members = await guild.fetch_members().flatten()
