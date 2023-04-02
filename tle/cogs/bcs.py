@@ -595,6 +595,8 @@ class BCS(commands.Cog):
         # if self.league_first is True:
         #     self.league_first = False
         #     return
+        
+        print("START")
 
         guild = self.bot.get_guild(GUILD_ID)
         members = await guild.fetch_members().flatten()
@@ -607,6 +609,8 @@ class BCS(commands.Cog):
             if len(role) != 1: continue
             
             league_db.add_contestant(member.id, role[0])
+        
+        print("DONE")
     
     @commands.group(brief='league commands', invoke_without_command=True)
     async def league(self, ctx):
