@@ -667,18 +667,22 @@ class BCS(commands.Cog):
             
         # get the role of each contestant
         rolelist = []
-        for (contestant_id, _, _) in ranklist:
-            rolelist.append(league_db.get_contestant_role(contestant_id))
-        
-        # get the discord name of each contestant
         memberlist = []
         guild = self.bot.get_guild(GUILD_ID)
         for (contestant_id, _, _) in ranklist:
             member = guild.get_member(contestant_id)
+            role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
+            role = role[0] if len(role) == 1 else None
+            
             if member is None:
                 memberlist.append("Unknown")
             else:
-                memberlist.append(member.mention)
+                memberlist.append(str(member))
+            
+            if role is None:
+                rolelist.append("Unknown")
+            else:
+                rolelist.append(role.name)
         
         # get the number of contests participated by each contestant
         participated = []
