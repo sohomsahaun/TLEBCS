@@ -74,7 +74,8 @@ class LeagueDBConn:
     def add_contest(self, contest_real_id, contest_type):
         timestamp = int(time.time())
         self.c.execute('SELECT id FROM contest WHERE contest_real_id = ? AND type = ?', (contest_real_id, contest_type))
-        contest_id = self.c.fetchone()[0]
+        res = self.c.fetchone()
+        contest_id = res[0] if res else None
         if contest_id is not None:
             self.c.execute('DELETE FROM contest_result WHERE contest_id = ?', (contest_id,))
             self.c.execute('DELETE FROM contest WHERE id = ?', (contest_id,))
