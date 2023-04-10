@@ -64,11 +64,6 @@ class LeagueDBConn:
         self.c.execute('INSERT INTO league (type, season, season_start_time) VALUES (?, ?, ?)', (league_type, season, season_start_time))
         self.conn.commit()
     
-    def add_contest(self, contest_real_id, contest_type):
-        timestamp = int(time.time())
-        self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?)', (contest_real_id, contest_type, timestamp))
-        self.conn.commit()
-        
     def get_season(self, league_type):
         self.c.execute('SELECT MAX(season) FROM league WHERE type = ?', (league_type,))
         season = self.c.fetchone()[0]
@@ -78,8 +73,14 @@ class LeagueDBConn:
     
     def add_contest(self, contest_real_id, contest_type):
         timestamp = int(time.time())
+        self.c.execute('SELECT id FROM contest WHERE contest_real_id = ? AND type = ?', (contest_real_id, contest_type))
+        contest_id = self.c.fetchone()[0]
+        if contest_id is not None:
+            self.c.execute('DELETE FROM contest_result WHERE contest_id = ?', (contest_id,))
+            self.c.execute('DELETE FROM contest WHERE id = ?', (contest_id,))
+        
         self.c.execute('INSERT INTO contest (contest_real_id, type, timestamp) VALUES (?, ?, ?)', (contest_real_id, contest_type, timestamp))
-        self.c.execute('SELECT id FROM contest WHERE contest_real_id = ? AND type = ? AND timestamp = ?', (contest_real_id, contest_type, timestamp))
+        self.c.execute('SELECT id FROM contest WHERE contest_real_id = ? AND type = ?', (contest_real_id, contest_type))
         contest_id = self.c.fetchone()[0]
         self.conn.commit()
         return contest_id
@@ -87,3 +88,15 @@ class LeagueDBConn:
     def add_contest_result(self, contestant_id, contest_id, rank, point):
         self.c.execute('INSERT INTO contest_result (contestant_id, contest_id, rank, point) VALUES (?, ?, ?, ?)', (contestant_id, contest_id, rank, point))
         self.conn.commit()
+        
+    def get_season_results(self, season):
+        self.c.execute('SELECT id FROM league WHERE season = ?', (season,))
+        league_id = self.c.fetchone()[0]
+        self.c.execute('SELECT id FROM contest WHERE timestamp >= (SELECT season_start_time FROM league WHERE id = ?) AND timestamp <= (SELECT season_end_time FROM league WHERE id = ?)', (league_id, league_id))
+        contest_ids = self.c.fetchall()
+        contest_ids = [x[0] for x in contest_ids]
+        self.c.execute('SELECT contestant_id, SUM(point) FROM contest_result WHERE contest_id IN ({0}) GROUP BY contestant_id'.format(','.join('?' * len(contest_ids))), contest_ids)
+        results = self.c.fetchall()
+        results = [(x[0], x[1]) for x in results]
+        return results
+        
