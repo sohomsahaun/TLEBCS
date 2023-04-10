@@ -671,7 +671,7 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         for (contestant_id, _, _) in ranklist:
             member = guild.get_member(contestant_id)
-            role = league_db.get_contestant_university(contestant_id)
+            role = guild.get_role(league_db.get_contestant_university(contestant_id))
             
             if member is None:
                 memberlist.append("Unknown")
@@ -681,7 +681,7 @@ class BCS(commands.Cog):
             if role is None:
                 rolelist.append("Unknown")
             else:
-                rolelist.append(role)
+                rolelist.append(role.name if role is not None else "None")
         
         # generate the leaderboard
         leaderboard = []
