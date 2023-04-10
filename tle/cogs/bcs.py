@@ -692,8 +692,8 @@ class BCS(commands.Cog):
         leaderboard = leaderboard[:10]
         # generate the leaderboard string
         leaderboard_str = "```\n"
-        leaderboard_str += "Rank    Member                Role          Points\n"
-        leaderboard_str += "---------------------------------------------\n"
+        leaderboard_str += "Rank    Member              Role            Points\n"
+        leaderboard_str += "---------------------------------------------------\n"
         for (rank, member, role, points) in leaderboard:
             leaderboard_str += f"{rank: <7}{member: <22}{role: <15}{points: <10}\n"
             
