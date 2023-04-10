@@ -671,8 +671,7 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         for (contestant_id, _, _) in ranklist:
             member = guild.get_member(contestant_id)
-            role = [role for role in member.roles if role.id in ALLOWED_ROLES]
-            role = role[0] if len(role) == 1 else None
+            role = league_db.get_contestant_university(contestant_id)
             
             if member is None:
                 memberlist.append("Unknown")
@@ -684,23 +683,18 @@ class BCS(commands.Cog):
             else:
                 rolelist.append(role.name)
         
-        # get the number of contests participated by each contestant
-        participated = []
-        for (contestant_id, _, _) in ranklist:
-            participated.append(league_db.get_contestant_contests(contestant_id))
-        
         # generate the leaderboard
         leaderboard = []
         for i in range(len(ranklist)):
-            leaderboard.append((ranklist[i][2], memberlist[i], rolelist[i], ranklist[i][1], participated[i]))
+            leaderboard.append((ranklist[i][2], memberlist[i], rolelist[i], ranklist[i][1]))
         
         leaderboard = leaderboard[:10]
         # generate the leaderboard string
         leaderboard_str = "```\n"
-        leaderboard_str += "Rank     Member     Role     Points     Contest\n"
-        leaderboard_str += "------------------------------------------------\n"
-        for (rank, member, role, points, contests) in leaderboard:
-            leaderboard_str += f"{rank: <8}{member: <10}{role: <10}{points: <10}{contests: <10}\n"
+        leaderboard_str += "Rank     Member     Role     Points\n"
+        leaderboard_str += "------------------------------------\n"
+        for (rank, member, role, points) in leaderboard:
+            leaderboard_str += f"{rank: <8}{member: <10}{role: <10}{points: <10}\n"
         leaderboard_str += "```"
         
         embed = discord.Embed(title=f"Leaderboard for Season {season}", description=leaderboard_str, color=0x00ff00)

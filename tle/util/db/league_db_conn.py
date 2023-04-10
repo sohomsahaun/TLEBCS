@@ -105,4 +105,9 @@ class LeagueDBConn:
         results = self.c.fetchall()
         results = [(x[0], x[1]) for x in results]
         return results
+    
+    def get_contestant_university(self, contestant_id):
+        self.c.execute('SELECT university FROM contestant WHERE id = ?', (contestant_id,))
+        university = self.c.fetchone()[0]
+        return university
         
