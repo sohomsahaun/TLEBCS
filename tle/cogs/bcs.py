@@ -288,7 +288,6 @@ class BCS(commands.Cog):
             id_to_handle[participated[-1]] = handle
         
         handles = [id_to_handle[x] for x in participated]
-        print(handles)
         await self.cf_update(participated, rank, contest_id, contest_name)
     
     
