@@ -267,7 +267,7 @@ class BCS(commands.Cog):
     
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id, *, contest_name):
-        url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}'
+        url = f'https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true'
         res = requests.get(url).json()
         
         coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
@@ -279,10 +279,12 @@ class BCS(commands.Cog):
         rank = {}
         participated = []
         id_to_handle = {}
-        for coder in res['result']:
-            if coder['handle'] not in handle_to_id: continue
-            participated.append(handle_to_id[coder['handle']])
-            rank[participated[-1]] = coder['rank']
+        for row in res['result']['rows']:
+            handle = row["party"]["members"][0]["handle"]
+            if handle not in handle_to_id: continue
+            if row["party"]["participantType"] == "VIRTUAL": continue
+            participated.append(handle_to_id[handle])
+            rank[participated[-1]] = row['rank']
             id_to_handle[participated[-1]] = coder['handle']
         
         await self.cf_update(participated, rank, contest_id, contest_name)
