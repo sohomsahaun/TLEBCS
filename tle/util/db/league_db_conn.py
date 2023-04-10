@@ -109,6 +109,6 @@ class LeagueDBConn:
     def get_contestant_university(self, contestant_id):
         self.c.execute('SELECT university FROM contestant WHERE id = ?', (contestant_id,))
         res = self.c.fetchone()
-        university = res[0] if res else "None"
+        university = res[0] if res else None
         return university
         
