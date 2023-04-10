@@ -671,7 +671,7 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         for (contestant_id, _, _) in ranklist:
             member = guild.get_member(contestant_id)
-            role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
+            role = [role for role in member.roles if role.id in ALLOWED_ROLES]
             role = role[0] if len(role) == 1 else None
             
             if member is None:
