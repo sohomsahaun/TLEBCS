@@ -89,14 +89,17 @@ class LeagueDBConn:
         self.c.execute('INSERT INTO contest_result (contestant_id, contest_id, rank, point) VALUES (?, ?, ?, ?)', (contestant_id, contest_id, rank, point))
         self.conn.commit()
         
-    def get_season_results(self, season):
-        self.c.execute('SELECT id FROM league WHERE season = ?', (season,))
+    def get_season_results(self, season, league_type):
+        self.c.execute('SELECT id FROM league WHERE season = ? AND type = ?', (season, league_type))
         league_id = self.c.fetchone()[0]
+        print(league_id)
         self.c.execute('SELECT id FROM contest WHERE timestamp >= (SELECT season_start_time FROM league WHERE id = ?) AND timestamp <= (SELECT season_end_time FROM league WHERE id = ?)', (league_id, league_id))
         contest_ids = self.c.fetchall()
         contest_ids = [x[0] for x in contest_ids]
+        print(contest_ids)
         self.c.execute('SELECT contestant_id, SUM(point) FROM contest_result WHERE contest_id IN ({0}) GROUP BY contestant_id'.format(','.join('?' * len(contest_ids))), contest_ids)
         results = self.c.fetchall()
         results = [(x[0], x[1]) for x in results]
+        print (results)
         return results
         

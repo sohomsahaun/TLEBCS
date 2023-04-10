@@ -655,7 +655,7 @@ class BCS(commands.Cog):
             season = league_db.get_season("BPL")
             
         # generate the leaderboard
-        results = league_db.get_season_results(season)
+        results = league_db.get_season_results(season, "BPL")
         # contestant_id, SUM(point) tuples
         # sort by points
         results.sort(key=lambda x: x[1], reverse=True)
