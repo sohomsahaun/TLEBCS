@@ -681,7 +681,7 @@ class BCS(commands.Cog):
             if role is None:
                 rolelist.append("Unknown")
             else:
-                rolelist.append(role.name)
+                rolelist.append(role)
         
         # generate the leaderboard
         leaderboard = []
