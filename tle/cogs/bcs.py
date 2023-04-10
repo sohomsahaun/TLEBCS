@@ -687,7 +687,7 @@ class BCS(commands.Cog):
         # generate the leaderboard
         leaderboard = []
         for i in range(len(ranklist)):
-            leaderboard.append((ranklist[i][2], memberlist[i], rolelist[i], f"{ranklist[i][1]}."))
+            leaderboard.append((f"{ranklist[i][2]}.", memberlist[i], rolelist[i], ranklist[i][1]))
         
         leaderboard = leaderboard[:10]
         # generate the leaderboard string
