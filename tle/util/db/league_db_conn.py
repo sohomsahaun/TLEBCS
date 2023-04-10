@@ -98,7 +98,7 @@ class LeagueDBConn:
         if end_time is None:
             end_time = int(time.time())
         
-        self.c.execute('SELECT id FROM contest WHERE timestamp >= (SELECT season_start_time FROM league WHERE id = ?) AND timestamp <= (SELECT season_end_time FROM league WHERE id = ?)', (league_id, league_id))
+        self.c.execute('SELECT id FROM contest WHERE timestamp >= ? AND timestamp <= ?', (start_time, end_time))
         contest_ids = self.c.fetchall()
         contest_ids = [x[0] for x in contest_ids]
         self.c.execute('SELECT contestant_id, SUM(point) FROM contest_result WHERE contest_id IN ({0}) GROUP BY contestant_id'.format(','.join('?' * len(contest_ids))), contest_ids)

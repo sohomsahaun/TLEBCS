@@ -690,6 +690,7 @@ class BCS(commands.Cog):
         for i in range(len(ranklist)):
             leaderboard.append((ranklist[i][2], memberlist[i], rolelist[i], ranklist[i][1], participated[i]))
         
+        leaderboard = leaderboard[:10]
         # generate the leaderboard string
         leaderboard_str = "```\n"
         leaderboard_str += "Rank     Member     Role     Points     Contest\n"
