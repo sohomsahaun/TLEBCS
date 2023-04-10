@@ -285,7 +285,7 @@ class BCS(commands.Cog):
             if row["party"]["participantType"] == "VIRTUAL": continue
             participated.append(handle_to_id[handle])
             rank[participated[-1]] = row['rank']
-            id_to_handle[participated[-1]] = coder['handle']
+            id_to_handle[participated[-1]] = handle
         
         await self.cf_update(participated, rank, contest_id, contest_name)
     
