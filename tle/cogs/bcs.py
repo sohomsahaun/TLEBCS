@@ -671,7 +671,8 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         for (contestant_id, _, _) in ranklist:
             member = guild.get_member(contestant_id)
-            role = guild.get_role(int(league_db.get_contestant_university(contestant_id)))
+            role = league_db.get_contestant_university(contestant_id)
+            role = guild.get_role(int(role)) if role is not None else None
             
             if member is None:
                 memberlist.append("Unknown")
