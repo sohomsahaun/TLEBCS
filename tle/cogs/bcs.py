@@ -649,6 +649,58 @@ class BCS(commands.Cog):
         await channel.edit(name=f"BPL Season: {league_db.get_season('BPL')}")
     
     
+    @league.command(brief='Leaderboard for each season')
+    async def leaderboard(self, ctx, season: int = None):
+        if season is None:
+            season = league_db.get_season("BPL")
+            
+        # generate the leaderboard
+        results = league_db.get_season_results(season)
+        # contestant_id, SUM(point) tuples
+        # sort by points
+        results.sort(key=lambda x: x[1], reverse=True)
+        
+        # get the ranklist
+        ranklist = []
+        for (i, (contestant_id, points)) in enumerate(results):
+            ranklist.append((contestant_id, points, i + 1))
+            
+        # get the role of each contestant
+        rolelist = []
+        for (contestant_id, _, _) in ranklist:
+            rolelist.append(league_db.get_contestant_role(contestant_id))
+        
+        # get the discord name of each contestant
+        memberlist = []
+        guild = self.bot.get_guild(GUILD_ID)
+        for (contestant_id, _, _) in ranklist:
+            member = guild.get_member(contestant_id)
+            if member is None:
+                memberlist.append("Unknown")
+            else:
+                memberlist.append(member.mention)
+        
+        # get the number of contests participated by each contestant
+        participated = []
+        for (contestant_id, _, _) in ranklist:
+            participated.append(league_db.get_contestant_contests(contestant_id))
+        
+        # generate the leaderboard
+        leaderboard = []
+        for i in range(len(ranklist)):
+            leaderboard.append((ranklist[i][2], memberlist[i], rolelist[i], ranklist[i][1], participated[i]))
+        
+        # generate the leaderboard string
+        leaderboard_str = "```\n"
+        leaderboard_str += "Rank     Member     Role     Points     Contest\n"
+        leaderboard_str += "------------------------------------------------\n"
+        for (rank, member, role, points, contests) in leaderboard:
+            leaderboard_str += f"{rank: <8}{member: <10}{role: <10}{points: <10}{contests: <10}\n"
+        leaderboard_str += "```"
+        
+        embed = discord.Embed(title=f"Leaderboard for Season {season}", description=leaderboard_str, color=0x00ff00)
+        await ctx.send(embed=embed)
+    
     async def cf_update(self, participated, rank, contest_id, contest_name):
         print("START CF UPDATE")
         # this id is the incremental id of the contest in the database
