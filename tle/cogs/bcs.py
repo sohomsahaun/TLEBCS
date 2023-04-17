@@ -765,12 +765,12 @@ class BCS(commands.Cog):
                 points = contestant_points
                 break
     
-        title = f"**Member:** {member}\n"
+        title = f"{member}\n"
         description = f"**Rank:** {rank}\n**Points:** {points}\n"
-        embed = discord.Embed(title=title, description=description, color=0x00ff00)
+        embed = discord.Embed(title=title, description=description)
         embed.set_footer(text=f"BPL Season {season}")
         
-        await ctx.send(embed=discord.Embed(title=title, description=description, color=0x00ff00))
+        await ctx.send(embed=embed)
     
     
     async def cf_update(self, participated, rank, contest_id, contest_name):
