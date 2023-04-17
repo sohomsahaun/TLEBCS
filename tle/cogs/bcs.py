@@ -836,7 +836,7 @@ class BCS(commands.Cog):
         for (contestant_id, points, _) in ranklist:
             member = guild.get_member(contestant_id)
             uni = league_db.get_contestant_university(contestant_id)
-            uni = guild.get_role(int(uni)) if role is not None else None
+            uni = guild.get_role(int(uni)) if uni is not None else None
             uni = uni.name if uni is not None else "N/A"
             
             if member is None:
@@ -853,7 +853,8 @@ class BCS(commands.Cog):
             leaderboard_ranklist.append((rank, str(member), uni, rating, points))
         
         discord_file = get_leaderboard_image(leaderboard_ranklist)    
-        
+        await ctx.send(file=discord_file)
+    
     
     @league.command(brief='Show individual rank')
     async def rank(self, ctx, member: discord.Member=None):
