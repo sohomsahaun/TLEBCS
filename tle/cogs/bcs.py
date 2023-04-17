@@ -836,7 +836,7 @@ class BCS(commands.Cog):
         for (contestant_id, points, _) in ranklist:
             member = guild.get_member(contestant_id)
             uni = league_db.get_contestant_university(contestant_id)
-            uni = guild.get_role(int(role)) if role is not None else None
+            uni = guild.get_role(int(uni)) if role is not None else None
             uni = uni.name if uni is not None else "N/A"
             
             if member is None:
