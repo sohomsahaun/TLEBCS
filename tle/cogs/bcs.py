@@ -448,7 +448,7 @@ class BCS(commands.Cog):
         # }
         
         # remove excluded users
-        result = [x for x in result if x['username'] not in excluded]
+        result = [result[x] for x in result if result[x]['username'] not in excluded]
         print(json.dumps(result, indent=4))
     
 
