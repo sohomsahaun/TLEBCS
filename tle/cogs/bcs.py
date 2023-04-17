@@ -1,6 +1,7 @@
 from os import environ
 
 
+import io
 import gi
 import os
 import html
