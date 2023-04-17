@@ -766,7 +766,7 @@ class BCS(commands.Cog):
                 continue
             
             arank += 1
-            add = ceil(500.0 / (arank + 4))
+            add = math.ceil(500.0 / (arank + 4))
             league_db.add_contest_result(user_id, id, user['rank'], add)
 
         title = f"UPDATED - SSC - {contest_id}"
