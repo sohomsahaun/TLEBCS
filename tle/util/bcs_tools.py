@@ -3,7 +3,7 @@ import requests
 
 from collections import defaultdict
 
-def vjudge_scraper(contest_id: int, penalty_const: int = 5):
+async def vjudge_scraper(contest_id: int, penalty_const: int = 5):
     rank_url = f'https://vjudge.net/contest/rank/single/{contest_id}'
     res = requests.get(rank_url).json()
     
