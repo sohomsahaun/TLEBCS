@@ -81,7 +81,7 @@ def get_leaderboard_image(rankings):
         ROW_COLORS = ((0.95, 0.95, 0.95), (0.9, 0.9, 0.9))
 
         WIDTH = 900
-        HEIGHT = 880
+        HEIGHT = 450
         BORDER_MARGIN = 20
         COLUMN_MARGIN = 10
         HEADER_SPACING = 1.25
@@ -95,7 +95,7 @@ def get_leaderboard_image(rankings):
         context = cairo.Context(surface)
         context.set_line_width(1)
         context.set_source_rgb(*DISCORD_GRAY)
-        context.rectangle(0, 0, WIDTH, HEIGHT)
+        context.rectangle(0, 0, WIDTH, 2*HEIGHT)
         context.fill()
         layout = PangoCairo.create_layout(context)
         layout.set_font_description(Pango.font_description_from_string(','.join(FONTS) + ' 20'))
