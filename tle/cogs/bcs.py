@@ -139,7 +139,7 @@ def get_leaderboard_image(rankings):
         draw_row('#', 'Name', 'University', 'Points', SMOKE_WHITE, y, bold=True)
         y += LINE_HEIGHT*HEADER_SPACING
 
-        rankings = rankings[:20]
+        rankings = rankings[:15]
         for i, (pos, name, uni, rating, score) in enumerate(rankings):
             color = rating_to_color(rating)
             draw_bg(y, i%2)
