@@ -88,12 +88,12 @@ def get_leaderboard_image(rankings):
         WIDTH_RANK = 0.08*WIDTH
         WIDTH_NAME = 0.42*WIDTH
         WIDTH_UNIVERSITY = 0.25*WIDTH
-        LINE_HEIGHT = (HEIGHT - 2*BORDER_MARGIN)/(10 + HEADER_SPACING)
+        LINE_HEIGHT = (HEIGHT - 2*BORDER_MARGIN)/(20 + HEADER_SPACING)
 
         # Cairo+Pango setup
         surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, WIDTH, HEIGHT)
         context = cairo.Context(surface)
-        context.set_line_width(0.5)
+        context.set_line_width(1)
         context.set_source_rgb(*DISCORD_GRAY)
         context.rectangle(0, 0, WIDTH, HEIGHT)
         context.fill()
