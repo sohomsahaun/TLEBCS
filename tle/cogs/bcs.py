@@ -71,7 +71,7 @@ def rating_to_color(rating):
         return ORANGE
     return RED
 
-def get_gudgitters_image(rankings):
+def get_leaderboard_image(rankings):
     """return PIL image for rankings"""
     SMOKE_WHITE = (250, 250, 250)
     BLACK = (0, 0, 0)
