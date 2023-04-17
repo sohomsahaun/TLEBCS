@@ -1,12 +1,22 @@
 from os import environ
 
+
+import gi
+import os
+import html
+import time
 import math
 import json
+import cairo
 import requests
 import asyncio
 import discord
 import selfcord
 import datetime
+gi.require_version('Pango', '1.0')
+gi.require_version('PangoCairo', '1.0')
+from gi.repository import Pango, PangoCairo
+
 from mee6_py_api import API
 from discord.ext import commands, tasks
 
@@ -31,6 +41,117 @@ last_role = {}
 vjudge_db = None
 xp_role_map = {}
 bytecoin_role_map = {}
+
+
+def rating_to_color(rating):
+    """returns (r, g, b) pixels values corresponding to rating"""
+    # TODO: Integrate these colors with the ranks in codeforces_api.py
+    BLACK = (10, 10, 10)
+    RED = (255, 20, 20)
+    BLUE = (0, 0, 200)
+    GREEN = (0, 140, 0)
+    ORANGE = (250, 140, 30)
+    PURPLE = (160, 0, 120)
+    CYAN = (0, 165, 170)
+    GREY = (70, 70, 70)
+    if rating is None or rating=='N/A':
+        return BLACK
+    if rating < 1200:
+        return GREY
+    if rating < 1400:
+        return GREEN
+    if rating < 1600:
+        return CYAN
+    if rating < 1900:
+        return BLUE
+    if rating < 2100:
+        return PURPLE
+    if rating < 2400:
+        return ORANGE
+    return RED
+
+def get_leaderboard_image(rankings):
+        """return PIL image for rankings"""
+        SMOKE_WHITE = (250, 250, 250)
+        BLACK = (0, 0, 0)
+
+        DISCORD_GRAY = (.212, .244, .247)
+
+        ROW_COLORS = ((0.95, 0.95, 0.95), (0.9, 0.9, 0.9))
+
+        WIDTH = 900
+        HEIGHT = 450
+        BORDER_MARGIN = 20
+        COLUMN_MARGIN = 10
+        HEADER_SPACING = 1.25
+        WIDTH_RANK = 0.08*WIDTH
+        WIDTH_NAME = 0.38*WIDTH
+        WIDTH_UNIVERSITY = 0.25*WIDTH
+        LINE_HEIGHT = (HEIGHT - 2*BORDER_MARGIN)/(10 + HEADER_SPACING)
+
+        # Cairo+Pango setup
+        surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, WIDTH, HEIGHT)
+        context = cairo.Context(surface)
+        context.set_line_width(1)
+        context.set_source_rgb(*DISCORD_GRAY)
+        context.rectangle(0, 0, WIDTH, HEIGHT)
+        context.fill()
+        layout = PangoCairo.create_layout(context)
+        layout.set_font_description(Pango.font_description_from_string(','.join(FONTS) + ' 20'))
+        layout.set_ellipsize(Pango.EllipsizeMode.END)
+
+        def draw_bg(y, color_index):
+            nxty = y + LINE_HEIGHT
+
+            # Simple
+            context.move_to(BORDER_MARGIN, y)
+            context.line_to(WIDTH, y)
+            context.line_to(WIDTH, nxty)
+            context.line_to(0, nxty)
+            context.set_source_rgb(*ROW_COLORS[color_index])
+            context.fill()
+
+        def draw_row(pos, username, uni, rating, color, y, bold=False):
+            context.set_source_rgb(*[x/255.0 for x in color])
+
+            context.move_to(BORDER_MARGIN, y)
+
+            def draw(text, width=-1):
+                text = html.escape(text)
+                if bold:
+                    text = f'<b>{text}</b>'
+                layout.set_width((width - COLUMN_MARGIN)*1000) # pixel = 1000 pango units
+                layout.set_markup(text, -1)
+                PangoCairo.show_layout(context, layout)
+                context.rel_move_to(width, 0)
+
+            draw(pos, WIDTH_RANK)
+            draw(username, WIDTH_NAME)
+            draw(uni, WIDTH_UNIVERSITY)
+            draw(rating)
+
+        #
+
+        y = BORDER_MARGIN
+
+        # draw header
+        draw_row('#', 'Name', 'University', 'Points', SMOKE_WHITE, y, bold=True)
+        y += LINE_HEIGHT*HEADER_SPACING
+
+        for i, (pos, name, uni, rating, score) in enumerate(rankings):
+            color = rating_to_color(rating)
+            draw_bg(y, i%2)
+            draw_row(str(pos), f'{name} ({rating if rating else "N/A"})', uni, str(score), color, y)
+            if rating and rating >= 3000:  # nutella
+                draw_row('', name[0], uni[0], '', BLACK, y)
+            y += LINE_HEIGHT
+
+        image_data = io.BytesIO()
+        surface.write_to_png(image_data)
+        image_data.seek(0)
+        discord_file = discord.File(image_data, filename='gudgitters.png')
+        return discord_file
+
 
 class BCS(commands.Cog):
     def __init__(self, bot):
@@ -663,6 +784,7 @@ class BCS(commands.Cog):
             league_db.add_contestant(member.id, role[0])
         
         print("DONE")
+        
     
     @commands.group(brief='league commands', invoke_without_command=True)
     async def league(self, ctx):
@@ -709,38 +831,28 @@ class BCS(commands.Cog):
         rolelist = []
         memberlist = []
         guild = self.bot.get_guild(GUILD_ID)
-        for (contestant_id, _, _) in ranklist:
+        
+        leaderboard_ranklist = []
+        for (contestant_id, points, _) in ranklist:
             member = guild.get_member(contestant_id)
-            role = league_db.get_contestant_university(contestant_id)
-            role = guild.get_role(int(role)) if role is not None else None
+            uni = league_db.get_contestant_university(contestant_id)
+            uni = guild.get_role(int(role)) if role is not None else None
+            uni = uni.name if uni is not None else "N/A"
             
             if member is None:
-                memberlist.append("Unknown")
+                continue
+        
+            handle = cf_common.user_db.get_handle(member.id, guild.id)
+            if not handle:
+                rating = "N/A"
             else:
-                memberlist.append(str(member))
-            
-            if role is None:
-                rolelist.append("Unknown")
-            else:
-                rolelist.append(role.name if role is not None else "None")
+                user = cf_common.user_db.fetch_cf_user(handle)
+                rating = user.rating
+
+            rank = len(leaderboard_ranklist) + 1
+            leaderboard_ranklist.append((rank, str(member), uni, rating, points))
         
-        # generate the leaderboard
-        leaderboard = []
-        for i in range(len(ranklist)):
-            leaderboard.append((f"{ranklist[i][2]}.", memberlist[i], rolelist[i], ranklist[i][1]))
-        
-        leaderboard = leaderboard[:10]
-        # generate the leaderboard string
-        leaderboard_str = "```\n"
-        leaderboard_str += "Rank    Member               Role           Points\n"
-        leaderboard_str += "---------------------------------------------------\n"
-        for (rank, member, role, points) in leaderboard:
-            leaderboard_str += f"{rank: <7}{member: <22}{role: <15}{points: <10}\n"
-            
-        leaderboard_str += "```"
-        
-        embed = discord.Embed(title=f"Leaderboard for Season {season}", description=leaderboard_str, color=0x00ff00)
-        await ctx.send(embed=embed)    
+        discord_file = get_leaderboard_image(leaderboard_ranklist)    
         
     
     @league.command(brief='Show individual rank')
