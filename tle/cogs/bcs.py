@@ -741,6 +741,36 @@ class BCS(commands.Cog):
         
         embed = discord.Embed(title=f"Leaderboard for Season {season}", description=leaderboard_str, color=0x00ff00)
         await ctx.send(embed=embed)    
+        
+    
+    @league.command(brief='Show individual rank')
+    async def rank(self, ctx, member: discord.Member=None):
+        if member == None:
+            member = ctx.author
+        
+        # print rank and points for the user        
+        role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
+        if len(role) != 1:
+            await ctx.send("You are not a contestant.")
+            return
+        
+        season = league_db.get_season("BPL")
+        results = league_db.get_season_results(season, "BPL")
+        
+        rank = 0
+        points = 0
+        for (contestant_id, contestant_points) in results:
+            rank += 1
+            if contestant_id == member.id:
+                points = contestant_points
+                break
+    
+        title = f"**Member:** {member}\n"
+        description += f"**Rank:** {rank}\n**Points:** {points}\n"
+        embed = discord.Embed(title=title, description=description, color=0x00ff00)
+        embed.set_footer(text=f"BPL Season {season}")
+        
+        await ctx.send(embed=discord.Embed(title=title, description=description, color=0x00ff00))
     
     
     async def cf_update(self, participated, rank, contest_id, contest_name):
@@ -767,33 +797,7 @@ class BCS(commands.Cog):
         
         print("DONE CF UPDATE")
     
-    @league.command(brief='Show individual rank')
-    async def rank(self, ctx, member: discord.Member):
-        if member == None:
-            member = ctx.author
         
-        # print rank and points for the user        
-        role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
-        if len(role) != 1:
-            await ctx.send("You are not a contestant.")
-            return
         
-        season = league_db.get_season("BPL")
-        results = league_db.get_season_results(season, "BPL")
-        
-        rank = 0
-        points = 0
-        for (contestant_id, contestant_points) in results:
-            rank += 1
-            if contestant_id == member.id:
-                points = contestant_points
-                break
-    
-        title = f"BPL Season {season}"
-        description = f"**Member:** {member}\n"
-        description += f"**Rank:** {rank}\n**Points:** {points}"
-        
-        await ctx.send(embed=discord.Embed(title=title, description=description, color=0x00ff00))
-            
 def setup(bot):
     bot.add_cog(BCS(bot))
