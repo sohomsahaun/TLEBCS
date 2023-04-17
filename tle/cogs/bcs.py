@@ -10,6 +10,7 @@ import datetime
 from mee6_py_api import API
 from discord.ext import commands, tasks
 
+from tle.util.bcs_tools import vjudge_scraper
 from tle.util import codeforces_common as cf_common
 from tle.constants import TLE_ADMIN, TLE_MODERATOR, ALLOWED_ROLES
 
@@ -427,6 +428,30 @@ class BCS(commands.Cog):
         await asyncio.sleep(1)
         if member3 != None: await self._gift(ctx.channel, member3, 15)
     
+    @bcs.command(brief="add vjudge ssc ranklist to league")
+    async def update_ssc_result(self, ctx, contest_id: int, *, exclude: str = ''):
+        result = await vjudge_scraper(contest_id)
+        
+        try:
+            excluded = [x.strip() for x in exclude.split(',')]
+        except:
+            await ctx.send("Invalid excluded list. Use `;bcs update_ssc_result <contest_id> user_name1, user_name2, ...`")
+            return
+        
+        # result format:
+        # {          
+        #     'user_id': user_id,
+        #     'username': res['participants'][str(user_id)][0],
+        #     'name': res['participants'][str(user_id)][1],
+        #     'solved': solved,
+        #     'penalty': penalty
+        # }
+        
+        # remove excluded users
+        result = [x for x in result if x['username'] not in excluded]
+        print(json.dumps(result, indent=4))
+    
+
     
     @commands.group(brief='Vjudge commands', invoke_without_command=True)
     async def vjudge(self, ctx):

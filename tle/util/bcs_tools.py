@@ -3,9 +3,7 @@ import requests
 
 from collections import defaultdict
 
-def vjudge_scraper(url: str, penalty_const: int = 5):
-    contest_id = url.split('/')[-1].split('#')[0]
-
+def vjudge_scraper(contest_id: int, penalty_const: int = 5):
     rank_url = f'https://vjudge.net/contest/rank/single/{contest_id}'
     res = requests.get(rank_url).json()
     
