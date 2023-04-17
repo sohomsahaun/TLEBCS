@@ -755,7 +755,7 @@ class BCS(commands.Cog):
 
             rank += 1
             
-            add = ceil(500.0 / (rank + 4))
+            add = math.ceil(500.0 / (rank + 4))
             league_db.add_contest_result(user_id, id, rank, add)
 
                 
