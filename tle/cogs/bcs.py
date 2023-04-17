@@ -756,6 +756,7 @@ class BCS(commands.Cog):
         
         season = league_db.get_season("BPL")
         results = league_db.get_season_results(season, "BPL")
+        results.sort(key=lambda x: x[1], reverse=True)
         
         rank = 0
         points = 0
