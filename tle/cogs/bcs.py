@@ -81,7 +81,7 @@ def get_leaderboard_image(rankings):
         ROW_COLORS = ((0.95, 0.95, 0.95), (0.9, 0.9, 0.9))
 
         WIDTH = 900
-        HEIGHT = 450
+        HEIGHT = 900
         BORDER_MARGIN = 20
         COLUMN_MARGIN = 10
         HEADER_SPACING = 1.25
