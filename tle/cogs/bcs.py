@@ -853,7 +853,7 @@ class BCS(commands.Cog):
         
             handle = cf_common.user_db.get_handle(member.id, guild.id)
             if not handle:
-                rating = "N/A"
+                rating = None
             else:
                 user = cf_common.user_db.fetch_cf_user(handle)
                 rating = user.rating
