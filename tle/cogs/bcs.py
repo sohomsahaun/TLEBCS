@@ -766,7 +766,7 @@ class BCS(commands.Cog):
                 break
     
         title = f"**Member:** {member}\n"
-        description += f"**Rank:** {rank}\n**Points:** {points}\n"
+        description = f"**Rank:** {rank}\n**Points:** {points}\n"
         embed = discord.Embed(title=title, description=description, color=0x00ff00)
         embed.set_footer(text=f"BPL Season {season}")
         
