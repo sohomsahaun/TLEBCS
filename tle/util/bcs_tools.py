@@ -47,7 +47,3 @@ def vjudge_scraper(contest_id: int, penalty_const: int = 5):
         }
     
     return result
-
-
-res = vjudge_scraper('https://vjudge.net/contest/536678#rank')
-print(json.dumps(res, indent=4))
