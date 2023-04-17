@@ -152,6 +152,15 @@ def get_leaderboard_image(rankings):
         discord_file = discord.File(image_data, filename='gudgitters.png')
         return discord_file
 
+FONTS = [
+    'Noto Sans',
+    'Noto Sans CJK JP',
+    'Noto Sans CJK SC',
+    'Noto Sans CJK TC',
+    'Noto Sans CJK HK',
+    'Noto Sans CJK KR',
+]
+
 
 class BCS(commands.Cog):
     def __init__(self, bot):
