@@ -741,24 +741,40 @@ class BCS(commands.Cog):
             await ctx.send("Invalid excluded list. Use `;bcs update_ssc_result <contest_id> user_name1, user_name2, ...`")
             return
         
+        # result format:
+        # {          
+        #     'user_id': user_id,
+        #     'username': res['participants'][str(user_id)][0],
+        #     'name': res['participants'][str(user_id)][1],
+        #     'solved': solved,
+        #     'penalty': penalty
+        # }
+        
+        # remove excluded users
         result = [result[x] for x in result if result[x]['username'] not in excluded]
+        for (i, user) in enumerate(result):
+            user['rank'] = i + 1
                 
         id = league_db.add_contest(contest_id, "VJudge")
         
-        rank = 0        
+        arank = 0
         for user in result:
             user_id = vjudge_db.get_id_from_vjudge_handle(user['username'])
             university = league_db.get_contestant_university(user_id)
             
             if user_id == None or university == None:
                 continue
-
-            rank += 1
             
-            add = math.ceil(500.0 / (rank + 4))
-            league_db.add_contest_result(user_id, id, rank, add)
+            arank += 1
+            add = ceil(500.0 / (arank + 4))
+            league_db.add_contest_result(user_id, id, user['rank'], add)
 
-                
+        title = f"UPDATED - SSC - {contest_id}"
+        description = f"**Total valid participants:** {len(result)}\n"
+        description += f"**Total excluded participants:** {len(excluded)}\n"
+        description += f"**Updated for:** {arank} participants\n"
+        
+        await ctx.send(embed=discord.Embed(title=title, description=description, color=0x00ff00))
             
         
             
