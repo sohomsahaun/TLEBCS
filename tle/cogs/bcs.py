@@ -257,6 +257,7 @@ class BCS(commands.Cog):
     
     @commands.Cog.listener()
     async def on_message(self, message):
+        if message.guild.id != GUILD_ID: return
         if message.content.startswith('-setrep') or message.content.startswith('-giverep'):
             user_id = message.content.split(' ')[1]
             user_id = int(user_id.strip('<@!>'))
@@ -306,6 +307,7 @@ class BCS(commands.Cog):
         
     @bcs.command(brief='hi')
     async def hello(self, ctx):
+        if ctx.guild.id != GUILD_ID: return
         channel = self.selfbot.get_channel(ctx.channel.id)
         message = await channel.fetch_message(ctx.message.id)
         # await message
@@ -314,6 +316,7 @@ class BCS(commands.Cog):
     
     @bcs.command(brief='ranklist')
     async def ranklist(self, ctx, contest_id: int):
+        if ctx.guild.id != GUILD_ID: return
         class EmptyContext:
             pass
         ctx2 = EmptyContext()
@@ -327,6 +330,7 @@ class BCS(commands.Cog):
     @commands.has_role('Bot Mod')
     @bcs.command(brief='Gift bytecoins to top 3')
     async def contest_update(self, ctx, contest_id, *, contest_name):
+        if ctx.guild.id != GUILD_ID: return
         url = f'https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}'
         res = requests.get(url).json()
         
@@ -400,6 +404,7 @@ class BCS(commands.Cog):
     
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id, *, contest_name):
+        if ctx.guild.id != GUILD_ID: return
         url = f'https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true'
         res = requests.get(url).json()
         
@@ -449,6 +454,7 @@ class BCS(commands.Cog):
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='setrep but with bot')
     async def gift(self, ctx, member: discord.Member, amount: int):
+        if ctx.guild.id != GUILD_ID: return
         """Gives a member a certain amount of rep"""
         
         if abs(amount) > 100:
@@ -480,6 +486,7 @@ class BCS(commands.Cog):
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='gift for collaborative contests')
     async def giftcc(self, ctx, *, cmd_txt):
+        if ctx.guild.id != GUILD_ID: return
         parsed = cmd_txt.split()
         if len(parsed) != 4:
             await ctx.send(f"Invalid command format. Use `bcs giftcc <@member1> <@member2> <@member3> <amount>`")
@@ -527,6 +534,7 @@ class BCS(commands.Cog):
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, GIFT_ROLE)
     @bcs.command(brief='gift for collaborative contests')
     async def giftssc(self, ctx, *, cmd_txt):
+        if ctx.guild.id != GUILD_ID: return
         parsed = cmd_txt.split()
         if len(parsed) != 3:
             await ctx.send(f"Invalid command format. Use `bcs giftssc <@member1> <@member2> <@member3>`")
@@ -563,6 +571,7 @@ class BCS(commands.Cog):
     
     @bcs.command(brief="add vjudge ssc ranklist to league")
     async def update_ssc_result(self, ctx, contest_id: int, *, exclude: str = ''):
+        if ctx.guild.id != GUILD_ID: return
         result = await vjudge_scraper(contest_id)
         
         try:
@@ -604,6 +613,7 @@ class BCS(commands.Cog):
         
     @vjudge.command(brief='identify vjudge handle')
     async def identify(self, ctx, handle: str):
+        if ctx.guild.id != GUILD_ID: return
         user = vjudge_db.get_vjudge_user(ctx.author.id)
         if user is not None:
             await ctx.send(f"**Your vjudge handle is already set to `{user[1]}`**\nContact Admin to change your handle")
@@ -620,6 +630,7 @@ class BCS(commands.Cog):
         
     @vjudge.command(brief='get vjudge handle')
     async def get_handle(self, ctx, member: discord.Member):
+        if ctx.guild.id != GUILD_ID: return
         user = vjudge_db.get_vjudge_handle_from_id(member.id)
         if user is None:
             await ctx.send(f"**Vjudge handle not set for {member.mention}**")
@@ -630,6 +641,7 @@ class BCS(commands.Cog):
         
     @vjudge.command(brief='get discord id from vjudge handle')
     async def get_id(self, ctx, handle: str):
+        if ctx.guild.id != GUILD_ID: return
         user_id = vjudge_db.get_id_from_vjudge_handle(handle)
         if user_id is None:
             await ctx.send(f"**Vjudge handle `{handle}` not found**")
@@ -642,6 +654,7 @@ class BCS(commands.Cog):
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     @vjudge.command(brief='set vjudge handle for user')
     async def set_handle(self, ctx, member: discord.Member, handle: str):
+        if ctx.guild.id != GUILD_ID: return
         user = vjudge_db.get_vjudge_user(member.id)
         
         other_user = vjudge_db.get_id_from_vjudge_handle(handle)
@@ -659,6 +672,7 @@ class BCS(commands.Cog):
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     @vjudge.command(brief='remove vjudge handle for user')
     async def remove_handle(self, ctx, member: discord.Member):
+        if ctx.guild.id != GUILD_ID: return
         user = vjudge_db.get_vjudge_user(member.id)
         if user is None:
             await ctx.send(f"**Vjudge handle not set for {member.mention}**")
@@ -804,6 +818,7 @@ class BCS(commands.Cog):
     @league.command(brief='start a new league')
     @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     async def new(self, ctx):
+        if ctx.guild.id != GUILD_ID: return
         await ctx.send("Are you sure you want to start a new league? (y/n)")
         try:
             msg = await self.bot.wait_for('message', timeout=30.0, check=lambda m: m.author == ctx.author and m.channel == ctx.channel)
@@ -824,6 +839,7 @@ class BCS(commands.Cog):
     
     @league.command(brief='Leaderboard for each season')
     async def leaderboard(self, ctx, season: int = None):
+        if ctx.guild.id != GUILD_ID: return
         if season is None:
             season = league_db.get_season("BPL")
             
@@ -869,6 +885,7 @@ class BCS(commands.Cog):
     
     @league.command(brief='Show individual rank')
     async def rank(self, ctx, member: discord.Member=None):
+        if ctx.guild.id != GUILD_ID: return
         if member == None:
             member = ctx.author
         

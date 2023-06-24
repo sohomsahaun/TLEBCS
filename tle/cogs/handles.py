@@ -311,6 +311,7 @@ class Handles(commands.Cog):
                     await self._update_ranks_all(guild)
             channel_id = cf_common.user_db.get_rankup_channel(guild.id)
             channel = guild.get_channel(channel_id)
+            
             try:
                 if channel is not None:
                     with contextlib.suppress(HandleCogError):
