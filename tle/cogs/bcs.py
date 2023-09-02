@@ -234,7 +234,7 @@ class BCS(commands.Cog):
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
         global app
-        app = FastAPI()t
+        app = FastAPI()
         asyncio.create_task(uvicorn.run(app, host="0.0.0.0", port=8080))
         await self.selfbot.wait_until_ready()
         print(self.selfbot.user.name)     
