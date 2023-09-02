@@ -12,12 +12,14 @@ import cairo
 import requests
 import asyncio
 import discord
+import uvicorn
 import selfcord
 import datetime
 gi.require_version('Pango', '1.0')
 gi.require_version('PangoCairo', '1.0')
 from gi.repository import Pango, PangoCairo
 
+from fastapi import FastAPI
 from mee6_py_api import API
 from discord.ext import commands, tasks
 
@@ -163,6 +165,8 @@ FONTS = [
     'Noto Sans CJK KR',
 ]
 
+app = FastAPI()
+uvicorn.run(app, "0.0.0.0", port=8080, log_level="info")
 
 class BCS(commands.Cog):
     def __init__(self, bot):
@@ -175,6 +179,7 @@ class BCS(commands.Cog):
         xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
         league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
+
         
         async def sos(bot, exception):
             mod_channel = bot.get_channel(MOD_CHANNEL_ID)
@@ -938,8 +943,12 @@ class BCS(commands.Cog):
             league_db.add_contest_result(user_id, id, rank[user_id], points)
         
         print("DONE CF UPDATE")
+
+
+    # api starts here
+    @app.get('/hello')
+    async def hello(self, request):
+        return {"message": "Hello World"}
     
-        
-        
 def setup(bot):
     bot.add_cog(BCS(bot))

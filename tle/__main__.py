@@ -87,7 +87,14 @@ def main():
         asyncio.create_task(discord_common.presence(bot))
 
     bot.add_listener(discord_common.bot_error_handler, name='on_command_error')
-    bot.run(token)
+    
+    async def run():
+        try:
+            await bot.start(token)
+        except KeyboardInterrupt:
+            await bot.close()
+
+    asyncio.create_task(run())
 
 
 if __name__ == '__main__':
