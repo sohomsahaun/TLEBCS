@@ -947,9 +947,9 @@ class BCS(commands.Cog):
 
 
     # api starts here
-    @app.get('/hello')
-    async def hello(self, request):
-        return {"message": "Hello World"}
+    # @app.get('/hello')
+    # async def hello(self, request):
+    #     return {"message": "Hello World"}
     
 def setup(bot):
     bot.add_cog(BCS(bot))
