@@ -17,6 +17,7 @@ import datetime
 gi.require_version('Pango', '1.0')
 gi.require_version('PangoCairo', '1.0')
 from gi.repository import Pango, PangoCairo
+from fastapi import APIRouter
 
 from mee6_py_api import API
 from discord.ext import commands, tasks
@@ -231,9 +232,8 @@ class BCS(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
-        global app
-        app = self.bot.app
-        print(app)
+
+        self.add_routes()
         await self.selfbot.wait_until_ready()
         
         print(self.selfbot.user.name)     
@@ -945,6 +945,12 @@ class BCS(commands.Cog):
 
 
     # api starts here
+    async def add_routes(self):
+        app = self.bot.app
+        
+        @app.get('/hello')
+        async def hello(request):
+            return {"message": "Hello World"}
     # @app.get('/hello')
     # async def hello(self, request):
     #     return {"message": "Hello World"}
