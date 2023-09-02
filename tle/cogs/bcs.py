@@ -165,9 +165,6 @@ FONTS = [
     'Noto Sans CJK KR',
 ]
 
-app = FastAPI()
-asyncio.create_task(uvicorn.run(app, host="0.0.0.0", port=8080, log_level="info"))
-
 class BCS(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -175,7 +172,8 @@ class BCS(commands.Cog):
         self.bot.selfbot = self.selfbot
         self.first = True
         self.league_first = True
-        global vjudge_db, xp_db, league_db
+        global vjudge_db, xp_db, league_db, app
+        app = FastAPI()
         xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
         league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
@@ -236,6 +234,7 @@ class BCS(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
+        asyncio.create_task(uvicorn.run(app, host="0.0.0.0", port=8080))
         await self.selfbot.wait_until_ready()
         print(self.selfbot.user.name)     
         await self._init_roles()
