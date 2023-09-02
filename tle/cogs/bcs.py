@@ -945,10 +945,10 @@ class BCS(commands.Cog):
         print("DONE CF UPDATE")
 
 
-    # api starts here
-    @app.get('/hello')
-    async def hello(self, request):
-        return {"message": "Hello World"}
+    # # api starts here
+    # @app.get('/hello')
+    # async def hello(self, request):
+    #     return {"message": "Hello World"}
     
 def setup(bot):
     bot.add_cog(BCS(bot))
