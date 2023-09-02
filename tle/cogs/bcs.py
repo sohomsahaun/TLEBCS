@@ -946,7 +946,7 @@ class BCS(commands.Cog):
         print("DONE CF UPDATE")
 
 
-    api starts here
+    # api starts here
     @app.get('/hello')
     async def hello(self, request):
         return {"message": "Hello World"}
