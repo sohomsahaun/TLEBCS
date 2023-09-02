@@ -233,6 +233,7 @@ class BCS(commands.Cog):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
         global app
         app = self.bot.app
+        print(app)
         await self.selfbot.wait_until_ready()
         
         print(self.selfbot.user.name)     
@@ -944,9 +945,9 @@ class BCS(commands.Cog):
 
 
     # api starts here
-    @app.get('/hello')
-    async def hello(self, request):
-        return {"message": "Hello World"}
+    # @app.get('/hello')
+    # async def hello(self, request):
+    #     return {"message": "Hello World"}
     
 def setup(bot):
     bot.add_cog(BCS(bot))
