@@ -233,7 +233,7 @@ class BCS(commands.Cog):
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
 
-        self.add_routes()
+        await self.add_routes()
         await self.selfbot.wait_until_ready()
         
         print(self.selfbot.user.name)     
