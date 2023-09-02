@@ -18,8 +18,6 @@ gi.require_version('Pango', '1.0')
 gi.require_version('PangoCairo', '1.0')
 from gi.repository import Pango, PangoCairo
 
-import uvicorn
-from fastapi import FastAPI
 from mee6_py_api import API
 from discord.ext import commands, tasks
 
@@ -165,10 +163,6 @@ FONTS = [
     'Noto Sans CJK KR',
 ]
 
-
-app = FastAPI()
-asyncio.create_task(uvicorn.run(app, host="0.0.0.0", port=8080))
-
 class BCS(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
@@ -237,7 +231,10 @@ class BCS(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
+        global app
+        app = self.bot.app
         await self.selfbot.wait_until_ready()
+        
         print(self.selfbot.user.name)     
         await self._init_roles()
         await asyncio.sleep(10)
