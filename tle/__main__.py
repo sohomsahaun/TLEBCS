@@ -94,7 +94,7 @@ def main():
         except KeyboardInterrupt:
             await bot.close()
 
-    asyncio.create_task(run())
+    asyncio.run(run())
 
 
 if __name__ == '__main__':
