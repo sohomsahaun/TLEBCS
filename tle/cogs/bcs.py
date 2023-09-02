@@ -167,7 +167,7 @@ FONTS = [
 
 
 app = FastAPI()
-uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info")
+asyncio.create_task(uvicorn.run(app, host="0.0.0.0", port=8080))
 
 class BCS(commands.Cog):
     def __init__(self, bot):
