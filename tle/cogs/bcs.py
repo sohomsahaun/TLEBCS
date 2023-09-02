@@ -12,13 +12,13 @@ import cairo
 import requests
 import asyncio
 import discord
-import uvicorn
 import selfcord
 import datetime
 gi.require_version('Pango', '1.0')
 gi.require_version('PangoCairo', '1.0')
 from gi.repository import Pango, PangoCairo
 
+import uvicorn
 from fastapi import FastAPI
 from mee6_py_api import API
 from discord.ext import commands, tasks
@@ -164,6 +164,10 @@ FONTS = [
     'Noto Sans CJK HK',
     'Noto Sans CJK KR',
 ]
+
+
+# app = FastAPI()
+# uvicorn.run(app, "0.0.0.0", port=8000, log_level="info")
 
 class BCS(commands.Cog):
     def __init__(self, bot):
@@ -942,10 +946,10 @@ class BCS(commands.Cog):
         print("DONE CF UPDATE")
 
 
-    # # api starts here
-    # @app.get('/hello')
-    # async def hello(self, request):
-    #     return {"message": "Hello World"}
+    # api starts here
+    @app.get('/hello')
+    async def hello(self, request):
+        return {"message": "Hello World"}
     
 def setup(bot):
     bot.add_cog(BCS(bot))
