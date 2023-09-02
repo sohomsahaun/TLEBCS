@@ -172,8 +172,7 @@ class BCS(commands.Cog):
         self.bot.selfbot = self.selfbot
         self.first = True
         self.league_first = True
-        global vjudge_db, xp_db, league_db, app
-        app = FastAPI()
+        global vjudge_db, xp_db, league_db
         xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
         league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
@@ -234,6 +233,8 @@ class BCS(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
+        global app
+        app = FastAPI()t
         asyncio.create_task(uvicorn.run(app, host="0.0.0.0", port=8080))
         await self.selfbot.wait_until_ready()
         print(self.selfbot.user.name)     
