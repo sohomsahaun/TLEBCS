@@ -965,7 +965,7 @@ class BCS(commands.Cog):
             results.sort(key=lambda x: x[1], reverse=True)
 
             jsonData = []
-            for (i, (contestant_id, contestant_points)) in results:
+            for (i, (contestant_id, contestant_points)) in enumerate(results):
                 member, cf_handle, vjudge_handle = self.get_member(contestant_id)
 
                 member_entry = {
