@@ -992,9 +992,10 @@ class BCS(commands.Cog):
             
             guild = self.bot.get_guild(GUILD_ID)
             jsonData = []
-            for user_id, points in mp.items():
+            for (i, (user_id, points)) in enumerate(mp.items()):
                 member = guild.get_member(user_id)
                 member_entry = {
+                    "rank": i+1,
                     "name": str(member),
                     "points": points
                 }
