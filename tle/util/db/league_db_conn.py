@@ -112,4 +112,8 @@ class LeagueDBConn:
         res = self.c.fetchone()
         university = res[0] if res else None
         return university
-        
+    
+    def get_contestant_results(self, contestant_id):
+        self.c.execute('SELECT contest_id, rank, point FROM contest_result WHERE contestant_id = ?', (contestant_id,))
+        results = self.c.fetchall()
+        return results

@@ -960,7 +960,6 @@ class BCS(commands.Cog):
         
         @app.get('/leaderboard')
         async def leaderboard(season: int):
-            season = league_db.get_season("BPL")
             results = league_db.get_season_results(season, "BPL")
             results.sort(key=lambda x: x[1], reverse=True)
 
@@ -978,7 +977,7 @@ class BCS(commands.Cog):
                 
                 jsonData.append(member_entry)
 
-            return jsonData
+            return {"details": "leaderboard for a season", "season": season, "data": jsonData}
         
         @app.get('/bytecoins/leaderboard', tags=['bytecoins'])
         async def bytecoins_leaderboard():
@@ -1003,6 +1002,25 @@ class BCS(commands.Cog):
                 jsonData.append(member_entry)
             
             return jsonData
+        
+        @app.get('/user')
+        async def get_user_metadata(user_id: int):
+            member, cf_handle, vjudge_handle = await self.get_member(user_id)
+            bytecoins = await self._get_user_bytecoins(member)
+            university = league_db.get_contestant_university(user_id)
+
+            contestant_results = league_db.get_contestant_results(user_id)
+            points = 0
+            for result in contestant_results:
+                points += result[1]
+            return {
+                "name": str(member), 
+                "cf_handle": cf_handle, 
+                "vjudge_handle": vjudge_handle,
+                "bytecoins": bytecoins,
+                "current_league_points": points,
+                "university": university
+            }
 
     # @app.get('/hello')
     # async def hello(self, request):
