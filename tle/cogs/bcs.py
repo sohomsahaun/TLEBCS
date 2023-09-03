@@ -959,7 +959,7 @@ class BCS(commands.Cog):
             return {"message": "Hello World"}
         
         @app.get('/leaderboard')
-        async def leaderboard():
+        async def leaderboard(season: int):
             season = league_db.get_season("BPL")
             results = league_db.get_season_results(season, "BPL")
             results.sort(key=lambda x: x[1], reverse=True)
@@ -978,6 +978,29 @@ class BCS(commands.Cog):
                 
                 jsonData.append(member_entry)
 
+            return jsonData
+        
+        @app.get('/bytecoins/leaderboard', tags=['bytecoins'])
+        async def bytecoins_leaderboard():
+            mp = dict()
+            for i in range(5):
+                url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i*100}"
+                top_users = requests.get(url).json()
+                for user in top_users:
+                    mp[user['user_id']] = user['points']
+                await asyncio.sleep(3)
+            
+            guild = self.bot.get_guild(GUILD_ID)
+            jsonData = []
+            for user_id, points in mp.items():
+                member = guild.get_member(user_id)
+                member_entry = {
+                    "name": str(member),
+                    "points": points
+                }
+                
+                jsonData.append(member_entry)
+            
             return jsonData
 
     # @app.get('/hello')
