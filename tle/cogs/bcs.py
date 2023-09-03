@@ -943,6 +943,12 @@ class BCS(commands.Cog):
         
         print("DONE CF UPDATE")
 
+    async def get_member(self, user_id):
+        guild = self.bot.get_guild(GUILD_ID)
+        member = guild.get_member(int(user_id))
+        cf_handle = cf_common.user_db.get_handle(user_id, guild.id)
+        vjudge_handle = vjudge_db.get_vjudge_handle_from_id(user_id)
+        return (member, cf_handle, vjudge_handle)
 
     # api starts here
     async def add_routes(self):
@@ -951,6 +957,29 @@ class BCS(commands.Cog):
         @app.get('/hello')
         async def hello(request):
             return {"message": "Hello World"}
+        
+        @app.get('/leaderboard')
+        async def leaderboard():
+            season = league_db.get_season("BPL")
+            results = league_db.get_season_results(season, "BPL")
+            results.sort(key=lambda x: x[1], reverse=True)
+
+            jsonData = []
+            for (i, (contestant_id, contestant_points)) in results:
+                member, cf_handle, vjudge_handle = self.get_member(contestant_id)
+
+                member_entry = {
+                    "name": str(member),
+                    "rank": i+1,
+                    "points": contestant_points,
+                    "cf_handle": cf_handle,
+                    "vjudge_handle": vjudge_handle
+                }
+                
+                jsonData.append(member_entry)
+
+            return jsonData
+
     # @app.get('/hello')
     # async def hello(self, request):
     #     return {"message": "Hello World"}
