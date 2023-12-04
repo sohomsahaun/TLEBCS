@@ -119,6 +119,7 @@ pip-wheel-metadata/
 
 # test
 emne.py
+emne.txt
 backup/
 commands
 league.db
