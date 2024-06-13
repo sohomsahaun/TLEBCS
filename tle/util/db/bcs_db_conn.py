@@ -45,6 +45,7 @@ class LeagueDBConn:
     async def add_contestant(self, contestant_id, university):
         doc_ref = client.collection('league_contestants').document(str(contestant_id))
         await doc_ref.set({'university': university})
+        self.contestant_cache = None
 
     @ensure_firestore_connection
     async def add_contestants(self, contestants):
@@ -198,7 +199,6 @@ class LeagueDBConn:
         results.sort(key=lambda x: x[1], reverse=True)
 
         self.leaderboard_cache[(season, league_type)] = results
-
         return results
     
     @ensure_firestore_connection

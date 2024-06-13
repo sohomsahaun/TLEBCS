@@ -19,30 +19,22 @@ league_db = bcs_db_conn.LeagueDBConn()
 async def hello():
     return {"message": "Hello World"}
 
+from typing import Optional
+
 @app.get('/leaderboard')
-async def leaderboard(season: int):
+async def leaderboard(season: int, skip: int = 0, limit: Optional[int] = 20):
     results = await league_db.get_season_results(season, "BPL")
     contestants = await league_db.get_contestants()
-    
-    # print first 10 contestant
-    cnt = 10
-    for contestant_id in contestants:
-        print(contestants[contestant_id])
-        cnt -= 1
-        if cnt == 0:
-            break
 
-    results.sort(key=lambda x: x[1], reverse=True)
-
-    results = results[:10]
+    paginated_results = results[skip:skip + limit]
 
     jsonData = []
-    for (i, (contestant_id, contestant_points)) in enumerate(results):
+    for i, (contestant_id, contestant_points) in enumerate(paginated_results, start=skip + 1):
         name, cf_handle, vjudge_handle, university = contestants[contestant_id]
 
         member_entry = {
             "name": name,
-            "rank": i + 1,
+            "rank": i,
             "points": contestant_points,
             "cf_handle": cf_handle,
             "vjudge_handle": vjudge_handle,
