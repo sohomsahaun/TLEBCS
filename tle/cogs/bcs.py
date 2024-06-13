@@ -170,7 +170,7 @@ class BCS(commands.Cog):
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
         self.first = True
-        self.league_first = False
+        self.league_first = True
         global vjudge_db, xp_db, league_db
         # xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         # vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
