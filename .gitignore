@@ -122,4 +122,6 @@ emne.py
 emne.txt
 backup/
 commands
-league.db
+migrate.py
+migrate2.py
+therealbcs-firebase.json

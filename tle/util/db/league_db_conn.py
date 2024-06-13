@@ -1,31 +1,6 @@
 import time
 import sqlite3
 
-# - contestant
-# - id
-# - university : take from uni role, None if not set
-
-# - league
-# - id : auto inc
-# - type : BPL, BCL, UCL ..
-# - season : which season
-# - season_start_time
-# - season_end_time
-
-# - contest
-# - id : auto inc
-# - contest_real_id : (e.g.  392343 for  https://vjudge.net/contest/392343)
-# - type : Codeforces, SSC, CC, IUPC
-# - timestamp : contest time
-
-
-# - contest_result
-# - id : auto inc
-# - contestant_id: foreign key from contestant table
-# - contest_id: foreign key from contest table
-# - rank
-# - point
-
 class LeagueDBConn:
     def __init__(self, db_path):
         self.conn = sqlite3.connect(db_path)

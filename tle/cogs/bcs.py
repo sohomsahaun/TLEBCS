@@ -172,9 +172,13 @@ class BCS(commands.Cog):
         self.first = True
         self.league_first = True
         global vjudge_db, xp_db, league_db
-        xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
-        vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
-        league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
+        # xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
+        # vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
+        # league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
+        xp_db = tle.util.db.XPDbConn()
+        vjudge_db = tle.util.db.VjudgeDbConn()
+        league_db = tle.util.db.LeagueDBConn()
+
 
         
         async def sos(bot, exception):
@@ -588,19 +592,19 @@ class BCS(commands.Cog):
         for (i, user) in enumerate(result):
             user['rank'] = i + 1
                 
-        id = league_db.add_contest(contest_id, "VJudge")
+        id = await league_db.add_contest(contest_id, "VJudge")
         
         arank = 0
         for user in result:
-            user_id = vjudge_db.get_id_from_vjudge_handle(user['username'])
-            university = league_db.get_contestant_university(user_id)
+            user_id = await vjudge_db.get_id_from_vjudge_handle(user['username'])
+            university = await league_db.get_contestant_university(user_id)
             
             if user_id == None or university == None:
                 continue
             
             arank += 1
             add = math.ceil(500.0 / (arank + 4))
-            league_db.add_contest_result(user_id, id, user['rank'], add)
+            await league_db.add_contest_result(user_id, id, user['rank'], add)
 
         title = f"UPDATED - SSC - {contest_id}"
         description = f"**Total valid participants:** {len(result)}\n"
@@ -618,24 +622,24 @@ class BCS(commands.Cog):
     @vjudge.command(brief='identify vjudge handle')
     async def identify(self, ctx, handle: str):
         if ctx.guild.id != GUILD_ID: return
-        user = vjudge_db.get_vjudge_user(ctx.author.id)
+        user = await vjudge_db.get_vjudge_user(ctx.author.id)
         if user is not None:
             await ctx.send(f"**Your vjudge handle is already set to `{user[1]}`**\nContact Admin to change your handle")
             return
         
-        other_user = vjudge_db.get_id_from_vjudge_handle(handle)
+        other_user = await vjudge_db.get_id_from_vjudge_handle(handle)
         if other_user is not None:
             await ctx.send(f"**The handle `{handle}` is already taken by {self.bot.get_user(other_user)}**")
             return
         
-        vjudge_db.add_vjudge_user(ctx.author.id, handle)
+        await vjudge_db.add_vjudge_user(ctx.author.id, handle)
         await ctx.send(f"**{ctx.author.mention} your vjudge handle has been set to `{handle}`**")
         
         
     @vjudge.command(brief='get vjudge handle')
     async def get_handle(self, ctx, member: discord.Member):
         if ctx.guild.id != GUILD_ID: return
-        user = vjudge_db.get_vjudge_handle_from_id(member.id)
+        user = await vjudge_db.get_vjudge_handle_from_id(member.id)
         if user is None:
             await ctx.send(f"**Vjudge handle not set for {member.mention}**")
             return
@@ -646,7 +650,7 @@ class BCS(commands.Cog):
     @vjudge.command(brief='get discord id from vjudge handle')
     async def get_id(self, ctx, handle: str):
         if ctx.guild.id != GUILD_ID: return
-        user_id = vjudge_db.get_id_from_vjudge_handle(handle)
+        user_id = await vjudge_db.get_id_from_vjudge_handle(handle)
         if user_id is None:
             await ctx.send(f"**Vjudge handle `{handle}` not found**")
             return
@@ -659,17 +663,17 @@ class BCS(commands.Cog):
     @vjudge.command(brief='set vjudge handle for user')
     async def set_handle(self, ctx, member: discord.Member, handle: str):
         if ctx.guild.id != GUILD_ID: return
-        user = vjudge_db.get_vjudge_user(member.id)
+        user = await vjudge_db.get_vjudge_user(member.id)
         
-        other_user = vjudge_db.get_id_from_vjudge_handle(handle)
+        other_user = await vjudge_db.get_id_from_vjudge_handle(handle)
         if other_user is not None and other_user != member.id:
             await ctx.send(f"**The handle `{handle}` is already taken by {self.bot.get_user(other_user)}**")
             return
         
         if user is not None:
-            vjudge_db.remove_vjudge_user(member.id)
+            await vjudge_db.remove_vjudge_user(member.id)
         
-        vjudge_db.add_vjudge_user(member.id, handle)
+        await vjudge_db.add_vjudge_user(member.id, handle)
         await ctx.send(f"**{member.mention}'s vjudge handle has been set to `{handle}`**")
     
     
@@ -677,12 +681,12 @@ class BCS(commands.Cog):
     @vjudge.command(brief='remove vjudge handle for user')
     async def remove_handle(self, ctx, member: discord.Member):
         if ctx.guild.id != GUILD_ID: return
-        user = vjudge_db.get_vjudge_user(member.id)
+        user = await vjudge_db.get_vjudge_user(member.id)
         if user is None:
             await ctx.send(f"**Vjudge handle not set for {member.mention}**")
             return
         
-        vjudge_db.remove_vjudge_user(member.id)
+        await vjudge_db.remove_vjudge_user(member.id)
         await ctx.send(f"**{member.mention}'s vjudge handle has been removed**")
         
     
@@ -719,7 +723,6 @@ class BCS(commands.Cog):
         await self.bot.wait_until_ready()
         await self._total_coins()
     
-    
     @tasks.loop(minutes=5)
     async def update_xp_roles(self):
         await self.bot.wait_until_ready()
@@ -740,7 +743,7 @@ class BCS(commands.Cog):
             if member.bot or member.id not in mp:
                 continue
             
-            prev_level = xp_db.get_level(member.id)
+            prev_level = await xp_db.get_level(member.id)
             cur_level = mp[member.id]
             
             prev_role = await self._get_xp_role(prev_level)
@@ -754,7 +757,7 @@ class BCS(commands.Cog):
             await member.remove_roles(*xp_role_map.values())
             await member.add_roles(cur_role)
             
-            xp_db.add_user(member.id, cur_level)
+            await xp_db.add_user(member.id, cur_level)
             
             mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
             prize_channel = self.bot.get_channel(BCS_PRIZES_CHANNEL_ID)
@@ -803,6 +806,7 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         members = await guild.fetch_members().flatten()
 
+        batch = []
         for member in members:
             if member.bot:
                 continue
@@ -810,8 +814,9 @@ class BCS(commands.Cog):
             role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
             if len(role) != 1: continue
             
-            league_db.add_contestant(member.id, role[0])
-        
+            batch.append((member.id, role[0]))
+
+        await league_db.add_contestants(batch)        
         print("DONE")
         
     
@@ -834,24 +839,25 @@ class BCS(commands.Cog):
             await ctx.send("Aborted.")
             return
         
-        league_db.start_new_league("BPL", league_db.get_season("BPL")+1)
+        new_season = (await league_db.get_current_season("BPL"))['season'] + 1
+        await league_db.start_new_league("BPL", new_season)
         await ctx.send("New league started.")
         
         channel = self.bot.get_channel(LEAGUE_SEASON_CHANNEL_ID)
-        await channel.edit(name=f"BPL Season: {league_db.get_season('BPL')}")
+        await channel.edit(name=f"BPL Season: {new_season}")
     
     
     @league.command(brief='Leaderboard for each season')
     async def leaderboard(self, ctx, season: int = None):
         if ctx.guild.id != GUILD_ID: return
         if season is None:
-            season = league_db.get_season("BPL")
+            season = (await league_db.get_current_season("BPL"))['season']
             
         # generate the leaderboard
-        results = league_db.get_season_results(season, "BPL")
+        results = await league_db.get_season_results(season, "BPL")
+        contestants = await league_db.get_league_contestants()
         # contestant_id, SUM(point) tuples
         # sort by points
-        results.sort(key=lambda x: x[1], reverse=True)
         
         # get the ranklist
         ranklist = []
@@ -866,7 +872,10 @@ class BCS(commands.Cog):
         leaderboard_ranklist = []
         for (contestant_id, points, _) in ranklist:
             member = guild.get_member(contestant_id)
-            uni = league_db.get_contestant_university(contestant_id)
+            if contestant_id not in contestants:
+                print("missing:", contestant_id, member)
+                continue
+            uni = contestants[contestant_id]['university']
             uni = guild.get_role(int(uni)) if uni is not None else None
             uni = uni.name if uni is not None else "N/A"
             
@@ -899,8 +908,8 @@ class BCS(commands.Cog):
             await ctx.send("You are not a contestant.")
             return
         
-        season = league_db.get_season("BPL")
-        results = league_db.get_season_results(season, "BPL")
+        season = (await league_db.get_current_season("BPL"))['season']
+        results = await league_db.get_season_results(season, "BPL")
         results.sort(key=lambda x: x[1], reverse=True)
         
         rank = 0
@@ -922,7 +931,7 @@ class BCS(commands.Cog):
     async def cf_update(self, participated, rank, contest_id, contest_name):
         print("START CF UPDATE")
         # this id is the incremental id of the contest in the database
-        id = league_db.add_contest(contest_id, "CodeForces")
+        id = await league_db.add_contest(contest_id, "CodeForces")
         
         ranklist = []
         
@@ -939,7 +948,7 @@ class BCS(commands.Cog):
             else:
                 points = int(math.ceil(2700.0 / (i + 9)))
                 
-            league_db.add_contest_result(user_id, id, rank[user_id], points)
+            await league_db.add_contest_result(user_id, id, rank[user_id], points)
         
         print("DONE CF UPDATE")
 
@@ -947,7 +956,7 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
         member = guild.get_member(int(user_id))
         cf_handle = cf_common.user_db.get_handle(user_id, guild.id)
-        vjudge_handle = vjudge_db.get_vjudge_handle_from_id(user_id)
+        vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(user_id)
         return (member, cf_handle, vjudge_handle)
 
     # api starts here
@@ -960,7 +969,7 @@ class BCS(commands.Cog):
         
         @app.get('/leaderboard')
         async def leaderboard(season: int):
-            results = league_db.get_season_results(season, "BPL")
+            results = await league_db.get_season_results(season, "BPL")
             results.sort(key=lambda x: x[1], reverse=True)
 
             jsonData = []
@@ -1007,9 +1016,9 @@ class BCS(commands.Cog):
         async def get_user_metadata(user_id: int):
             member, cf_handle, vjudge_handle = await self.get_member(user_id)
             bytecoins = await self._get_user_bytecoins(member)
-            university = league_db.get_contestant_university(user_id)
+            university = await league_db.get_contestant_university(user_id)
 
-            contestant_results = league_db.get_contestant_results(user_id)
+            contestant_results = await league_db.get_contestant_results(user_id)
             points = 0
             for result in contestant_results:
                 points += result[1]
