@@ -169,13 +169,13 @@ class BCS(commands.Cog):
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
         self.first = True
-        self.league_first = False
+        self.league_first = True
         global vjudge_db, xp_db, league_db
         # xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
-        vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
+        # vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
         # league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
         xp_db = tle.util.db.XPDbConn()
-        # vjudge_db = tle.util.db.VjudgeDbConn()
+        vjudge_db = tle.util.db.VjudgeDbConn()
         league_db = tle.util.db.LeagueDBConn()
 
 
@@ -238,25 +238,24 @@ class BCS(commands.Cog):
         await self.selfbot.wait_until_ready()
         
         print(self.selfbot.user.name)     
-        # await self._init_roles()
-        # await asyncio.sleep(10)
-        # guild = self.bot.get_guild(GUILD_ID)
-        # members = await guild.fetch_members().flatten()
+        await self._init_roles()
+        guild = self.bot.get_guild(GUILD_ID)
+        members = await guild.fetch_members().flatten()
         
-        # for member in members:
-        #     if member.bot: continue
+        for member in members:
+            if member.bot: continue
             
-        #     now_role = None
-        #     for role in member.roles:
-        #         if role in bytecoin_role_map.values():
-        #             now_role = role
-        #             break
-        #     if now_role is not None:
-        #         last_role[member.id] = now_role
+            now_role = None
+            for role in member.roles:
+                if role in bytecoin_role_map.values():
+                    now_role = role
+                    break
+            if now_role is not None:
+                last_role[member.id] = now_role
 
-        # self.backup_yagpdb.start()
-        # self.update_xp_roles.start()
-        # self.update_total_coins.start()
+        self.backup_yagpdb.start()
+        self.update_xp_roles.start()
+        self.update_total_coins.start()
         self.populate_contestants.start()
 
     
@@ -803,7 +802,6 @@ class BCS(commands.Cog):
 
         guild = self.bot.get_guild(GUILD_ID)
         members = await guild.fetch_members().flatten()
-        print(len(members))
 
         batch = []
         for member in members:
@@ -814,7 +812,7 @@ class BCS(commands.Cog):
             if len(role) != 1: continue
             name = str(member)
             cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
-            vjudge_handle = vjudge_db.get_vjudge_handle_from_id(member.id)
+            vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
             
             batch.append((member.id, name, cf_handle, vjudge_handle, role[0].name))
 
