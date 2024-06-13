@@ -105,6 +105,13 @@ class LeagueDBConn:
         return league
     
     @ensure_firestore_connection
+    async def get_league(self, season, league_type):
+        leagues_ref = client.collection('leagues')
+        query = leagues_ref.where('season', '==', season).where('type', '==', league_type).limit(1)
+        league = await query.get()
+        return league[0].to_dict() if league else None
+    
+    @ensure_firestore_connection
     async def add_contest(self, contest_real_id, contest_type):
         contests_ref = client.collection('contests')
         query = contests_ref.where('contest_real_id', '==', contest_real_id).where('type', '==', contest_type).limit(1)
@@ -214,12 +221,9 @@ class LeagueDBConn:
             if not league:
                 return []
         else:
-            leagues_ref = client.collection('leagues')
-            query = leagues_ref.where('season', '==', season).where('type', '==', league_type).limit(1)
-            league = await query.get()
+            league = await self.get_league(season, league_type)
             if not league:
                 return []
-            league = league[0].to_dict()
 
         start_time = league['season_start_time']
         end_time = league.get('season_end_time', int(time.time()))
@@ -232,8 +236,7 @@ class LeagueDBConn:
         
         for result in batch_results:
             result_data = result.to_dict()
-            results.append((result_data['contest_id'], result_data['rank'], result_data['point'], result_data['timestamp']))
-        
+            results.append(result_data)        
         return results
     
     @ensure_firestore_connection

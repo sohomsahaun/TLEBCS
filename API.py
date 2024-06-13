@@ -21,6 +21,22 @@ async def hello():
 
 from typing import Optional
 
+# season info
+@app.get('/league', summary="Get league info by season")
+async def league(season: int, league_type: str):
+    league = await league_db.get_league(season, league_type)
+    if league is None:
+        return {"details": "doesn't exist"}
+    return league
+
+# user league data
+@app.get('/user_league_data')
+async def user_league_data(user_id: int, season: int, league_type: str):
+    user_data = await league_db.get_contestant_results(user_id, season, league_type)
+    if not user_data:
+        return {"details": "no data"}
+    return user_data
+
 @app.get('/leaderboard')
 async def leaderboard(season: int, skip: int = 0, limit: Optional[int] = 20):
     results = await league_db.get_season_results(season, "BPL")
