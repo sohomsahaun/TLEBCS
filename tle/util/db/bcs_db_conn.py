@@ -49,10 +49,22 @@ class LeagueDBConn:
     @ensure_firestore_connection
     async def add_contestants(self, contestants):
         batch = client.batch()
-        for contestant_id, university in contestants:
+        # contestants -> name, cf_handle, vjudge_handle, university
+        for contestant_id, name, cf_handle, vjudge_handle, university in contestants:
             doc_ref = client.collection('league_contestants').document(str(contestant_id))
-            batch.set(doc_ref, {'university': university})
+            batch.set(doc_ref, {
+                'name': name,
+                'cf_handle': cf_handle,
+                'vjudge_handle': vjudge_handle,
+                'university': university
+            })
         await batch.commit()
+
+    @ensure_firestore_connection
+    async def get_contestant(self, contestant_id):
+        doc_ref = client.collection('league_contestants').document(str(contestant_id))
+        doc = await doc_ref.get()
+        return doc.to_dict() if doc.exists else None
     
     @ensure_firestore_connection
     async def start_new_league(self, league_type, season):

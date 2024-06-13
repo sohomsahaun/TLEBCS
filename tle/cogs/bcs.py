@@ -170,7 +170,7 @@ class BCS(commands.Cog):
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
         self.first = True
-        self.league_first = True
+        self.league_first = False
         global vjudge_db, xp_db, league_db
         # xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
         # vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
@@ -811,10 +811,13 @@ class BCS(commands.Cog):
             if member.bot:
                 continue
             
-            role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
+            role = [role for role in member.roles if role.id in ALLOWED_ROLES]
             if len(role) != 1: continue
+            name = str(member)
+            cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
+            vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
             
-            batch.append((member.id, role[0]))
+            batch.append((member.id, name, cf_handle, vjudge_handle, role[0].name))
 
         await league_db.add_contestants(batch)        
         print("DONE")
@@ -876,8 +879,6 @@ class BCS(commands.Cog):
                 print("missing:", contestant_id, member)
                 continue
             uni = contestants[contestant_id]['university']
-            uni = guild.get_role(int(uni)) if uni is not None else None
-            uni = uni.name if uni is not None else "N/A"
             
             if member is None:
                 continue
@@ -953,11 +954,12 @@ class BCS(commands.Cog):
         print("DONE CF UPDATE")
 
     async def get_member(self, user_id):
-        guild = self.bot.get_guild(GUILD_ID)
-        member = guild.get_member(int(user_id))
-        cf_handle = cf_common.user_db.get_handle(user_id, guild.id)
-        vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(user_id)
-        return (member, cf_handle, vjudge_handle)
+        member = await league_db.get_contestant(user_id)
+        name = member['name']
+        cf_handle = member['cf_handle']
+        vjudge_handle = member['vjudge_handle']
+        university = member['university']
+        return name, cf_handle, vjudge_handle, university
 
     # api starts here
     async def add_routes(self):
@@ -974,14 +976,15 @@ class BCS(commands.Cog):
 
             jsonData = []
             for (i, (contestant_id, contestant_points)) in enumerate(results):
-                member, cf_handle, vjudge_handle = await self.get_member(contestant_id)
+                name, cf_handle, vjudge_handle, university = await self.get_member(contestant_id)
 
                 member_entry = {
-                    "name": str(member),
+                    "name": name,
                     "rank": i+1,
                     "points": contestant_points,
                     "cf_handle": cf_handle,
-                    "vjudge_handle": vjudge_handle
+                    "vjudge_handle": vjudge_handle,
+                    "university": university
                 }
                 
                 jsonData.append(member_entry)
@@ -1014,19 +1017,16 @@ class BCS(commands.Cog):
         
         @app.get('/user')
         async def get_user_metadata(user_id: int):
-            member, cf_handle, vjudge_handle = await self.get_member(user_id)
-            bytecoins = await self._get_user_bytecoins(member)
-            university = await league_db.get_contestant_university(user_id)
+            name, cf_handle, vjudge_handle, university = await self.get_member(user_id)
 
             contestant_results = await league_db.get_contestant_results(user_id)
             points = 0
             for result in contestant_results:
                 points += result[1]
             return {
-                "name": str(member), 
+                "name": name, 
                 "cf_handle": cf_handle, 
                 "vjudge_handle": vjudge_handle,
-                "bytecoins": bytecoins,
                 "current_league_points": points,
                 "university": university
             }
