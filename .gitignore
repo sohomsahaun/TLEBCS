@@ -117,7 +117,7 @@ pip-wheel-metadata/
 # logs
 /logs
 
-# test
+# dev
 emne.py
 emne.txt
 backup/
@@ -125,3 +125,4 @@ commands
 migrate.py
 migrate2.py
 therealbcs-firebase.json
+run.sh
