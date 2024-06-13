@@ -302,31 +302,36 @@ async def main():
     print("Firestore connection established.")
     league_db = LeagueDBConn()
     results = await league_db.get_season_results(1, "BPL")
-    contenstants = await league_db.get_league_contestants()
-    print(contenstants)
-    # return
+    contestants = await league_db.get_league_contestants()
     # contestant_id, SUM(point) tuples
     # sort by points
-    results.sort(key=lambda x: x[1], reverse=True)
     
     # get the ranklist
     ranklist = []
     for (i, (contestant_id, points)) in enumerate(results):
         ranklist.append((contestant_id, points, i + 1))
-    
+        
     # get the role of each contestant
     rolelist = []
     memberlist = []
     
     leaderboard_ranklist = []
     for (contestant_id, points, _) in ranklist:
-        uni = contenstants[contestant_id]['university']
-        uni = uni if uni else "N/A"
-        rating = None
-        rank = len(leaderboard_ranklist) + 1
-        leaderboard_ranklist.append((rank, contestant_id, uni, rating, points))
+        if contestant_id not in contestants:
+            print("missing:", contestant_id)
+            continue
+        # get or None
+        uni = contestants[contestant_id].get('university', None)
+        name = contestants[contestant_id].get('name', None)
+        cf_handle = contestants[contestant_id].get('cf_handle', None)
+        vjudge_handle = contestants[contestant_id].get('vjudge_handle', None)
 
-    print(leaderboard_ranklist[:10])
+        rank = len(leaderboard_ranklist) + 1
+        leaderboard_ranklist.append((name, rank, points, cf_handle, vjudge_handle, uni))
+
+    for i in range(20):
+        print(leaderboard_ranklist[i])
+
 
 if __name__ == '__main__':
     asyncio.run(main())
