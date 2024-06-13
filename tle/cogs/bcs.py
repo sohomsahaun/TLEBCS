@@ -234,7 +234,6 @@ class BCS(commands.Cog):
     
     @commands.Cog.listener()
     async def on_ready(self):
-        self.populate_contestants.start()
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
         await self.selfbot.wait_until_ready()
         
@@ -258,6 +257,8 @@ class BCS(commands.Cog):
         # self.backup_yagpdb.start()
         # self.update_xp_roles.start()
         # self.update_total_coins.start()
+        self.populate_contestants.start()
+
     
     
     @commands.Cog.listener()
@@ -802,6 +803,7 @@ class BCS(commands.Cog):
 
         guild = self.bot.get_guild(GUILD_ID)
         members = await guild.fetch_members().flatten()
+        print(len(members))
 
         batch = []
         for member in members:
@@ -812,7 +814,7 @@ class BCS(commands.Cog):
             if len(role) != 1: continue
             name = str(member)
             cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
-            vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
+            vjudge_handle = vjudge_db.get_vjudge_handle_from_id(member.id)
             
             batch.append((member.id, name, cf_handle, vjudge_handle, role[0].name))
 
