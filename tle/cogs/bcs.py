@@ -169,13 +169,13 @@ class BCS(commands.Cog):
         self.selfbot = selfcord.Client()
         self.bot.selfbot = self.selfbot
         self.first = True
-        self.league_first = True
+        self.league_first = False
         global vjudge_db, xp_db, league_db
         # xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
-        # vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
+        vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
         # league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
         xp_db = tle.util.db.XPDbConn()
-        vjudge_db = tle.util.db.VjudgeDbConn()
+        # vjudge_db = tle.util.db.VjudgeDbConn()
         league_db = tle.util.db.LeagueDBConn()
 
 
@@ -235,8 +235,6 @@ class BCS(commands.Cog):
     @commands.Cog.listener()
     async def on_ready(self):
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
-
-        await self.add_routes()
         await self.selfbot.wait_until_ready()
         
         print(self.selfbot.user.name)     
