@@ -32,10 +32,10 @@ async def leaderboard(season: int, skip: int = 0, limit: Optional[int] = 20):
     for i, (contestant_id, contestant_points) in enumerate(paginated_results, start=skip + 1):
         if contestant_id not in contestants:
             continue
-        name = contestants[contestant_id]['name']
-        cf_handle = contestants[contestant_id]['cf_handle']
-        vjudge_handle = contestants[contestant_id]['vjudge_handle']
-        university = contestants[contestant_id]['university']
+        name = contestants[contestant_id].get('name', None)
+        cf_handle = contestants[contestant_id].get('cf_handle', None)
+        vjudge_handle = contestants[contestant_id].get('vjudge_handle', None)
+        university = contestants[contestant_id].get('university', None)
 
         member_entry = {
             "name": name,
