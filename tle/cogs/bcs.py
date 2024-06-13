@@ -592,6 +592,7 @@ class BCS(commands.Cog):
         id = await league_db.add_contest(contest_id, "VJudge")
         
         arank = 0
+        batch = []
         for user in result:
             user_id = await vjudge_db.get_id_from_vjudge_handle(user['username'])
             university = await league_db.get_contestant_university(user_id)
@@ -601,7 +602,9 @@ class BCS(commands.Cog):
             
             arank += 1
             add = math.ceil(500.0 / (arank + 4))
-            await league_db.add_contest_result(user_id, id, user['rank'], add)
+            batch.append((user_id, id, user['rank'], add))
+        league = await league_db.get_current_season("BPL")
+        await league_db.add_contest_results(batch, league['season'], league['type'])
 
         title = f"UPDATED - SSC - {contest_id}"
         description = f"**Total valid participants:** {len(result)}\n"
@@ -802,6 +805,7 @@ class BCS(commands.Cog):
 
         guild = self.bot.get_guild(GUILD_ID)
         members = await guild.fetch_members().flatten()
+        vjudge_contestants = await vjudge_db.get_all_vjudge_users()
 
         batch = []
         for member in members:
@@ -812,7 +816,7 @@ class BCS(commands.Cog):
             if len(role) != 1: continue
             name = str(member)
             cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
-            vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
+            vjudge_handle = vjudge_contestants.get(member.id, None)
             
             batch.append((member.id, name, cf_handle, vjudge_handle, role[0].name))
 
@@ -940,13 +944,17 @@ class BCS(commands.Cog):
             if not any(role.id in ALLOWED_ROLES for role in member.roles): continue
             ranklist.append(user_id)
         
+        batch = []
         for (i, user_id) in enumerate(ranklist):
             if any(x in contest_name.lower() for x in ["div. 3", "div. 4"]):
                 points = 0
             else:
                 points = int(math.ceil(2700.0 / (i + 9)))
                 
-            await league_db.add_contest_result(user_id, id, rank[user_id], points)
+            batch.append((user_id, id, rank[user_id], points))
+        
+        league = await league_db.get_current_season("BPL")
+        await league_db.add_contest_results(batch, league['season'], league['type'])
         
         print("DONE CF UPDATE")
 

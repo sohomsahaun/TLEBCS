@@ -38,8 +38,8 @@ def ensure_firestore_connection(func):
 
 class LeagueDBConn:
     def __init__(self):
-        self.leaderboard_cache_updated = False
-        self.leaderboard_cache = []
+        self.leaderboard_cache = {}
+        self.contestant_cache = None
 
     @ensure_firestore_connection
     async def add_contestant(self, contestant_id, university):
@@ -59,18 +59,24 @@ class LeagueDBConn:
                 'university': university
             })
         await batch.commit()
+        self.contestant_cache = None
 
     @ensure_firestore_connection
     async def get_contestant(self, contestant_id):
+        if self.contestant_cache and contestant_id in self.contestant_cache:
+            return self.contestant_cache[contestant_id]
         doc_ref = client.collection('league_contestants').document(str(contestant_id))
         doc = await doc_ref.get()
         return doc.to_dict() if doc.exists else None
     
     @ensure_firestore_connection
     async def get_contestants(self):
+        if self.contestant_cache:
+            return self.contestant_cache
         contestants_ref = client.collection('league_contestants')
         contestants = await contestants_ref.get()
-        return {int(contestant.id): contestant.to_dict() for contestant in contestants}
+        self.contestant_cache = {int(contestant.id): contestant.to_dict() for contestant in contestants}
+        return self.contestant_cache
     
     @ensure_firestore_connection
     async def start_new_league(self, league_type, season):
@@ -83,7 +89,7 @@ class LeagueDBConn:
             await leagues_ref.document(last_league_id).update({'season_end_time': int(time.time())})
         
         season_start_time = int(time.time())
-        await leagues_ref.add({'type': league_type, 'season': season, 'season_start_time': season_start_time})
+        await leagues_ref.add({'type': league_type, 'season': season, 'season_start_time': season_start_time, 'season_end_time': None})
     
     @ensure_firestore_connection
     async def get_current_season(self, league_type):
@@ -122,23 +128,40 @@ class LeagueDBConn:
         new_contest_ref = await contests_ref.add(contest_data, contest_id)
         return contest_id
     
-    @ensure_firestore_connection
-    async def add_contest_result(self, contestant_id, contest_id, rank, point):
-        contest_results_ref = client.collection('contest_results')
+    # @ensure_firestore_connection
+    # async def add_contest_result(self, contestant_id, contest_id, rank, point):
+    #     contest_results_ref = client.collection('contest_results')
         
-        await contest_results_ref.add({
-            'contestant_id': contestant_id,
-            'contest_id': contest_id,
-            'rank': rank,
-            'point': point,
-            'timestamp': int(time.time())
-        })
+    #     await contest_results_ref.add({
+    #         'contestant_id': contestant_id,
+    #         'contest_id': contest_id,
+    #         'rank': rank,
+    #         'point': point,
+    #         'timestamp': int(time.time())
+    #     })
+
+    @ensure_firestore_connection
+    async def add_contest_results(self, results, season_id=None, league_type=None):
+        batch = client.batch()
+        contest_results_ref = client.collection('contest_results')
+        for contestant_id, contest_id, rank, point in results:
+            batch.add(contest_results_ref, {
+                'contestant_id': contestant_id,
+                'contest_id': contest_id,
+                'rank': rank,
+                'point': point,
+                'timestamp': int(time.time())
+            })
+        await batch.commit()
+
+        if (season_id, league_type) in self.leaderboard_cache:
+            del self.leaderboard_cache[(season_id, league_type)]
     
     @ensure_firestore_connection
     async def get_season_results(self, season, league_type):
-        if self.leaderboard_cache_updated:
+        if (season, league_type) in self.leaderboard_cache:
             print("Using cache")
-            return self.leaderboard_cache
+            return self.leaderboard_cache[(season, league_type)]
 
         leagues_ref = client.collection('leagues')
         query = leagues_ref.where('season', '==', season).where('type', '==', league_type).limit(1)
@@ -174,8 +197,7 @@ class LeagueDBConn:
         results = [(contestant_id, points) for contestant_id, points in results.items()]
         results.sort(key=lambda x: x[1], reverse=True)
 
-        self.leaderboard_cache_updated = True
-        self.leaderboard_cache = results
+        self.leaderboard_cache[(season, league_type)] = results
 
         return results
     
@@ -243,7 +265,7 @@ class VjudgeDbConn:
     async def get_all_vjudge_users(self):
         users_ref = client.collection('vjudge_users')
         users = await users_ref.get()
-        return [(user.id, user.to_dict()['handle']) for user in users]
+        return {int(user.id): user.to_dict()['handle'] for user in users}
     
     @ensure_firestore_connection
     async def get_id_from_vjudge_handle(self, handle):
