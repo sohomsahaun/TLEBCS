@@ -234,30 +234,30 @@ class BCS(commands.Cog):
     
     @commands.Cog.listener()
     async def on_ready(self):
+        self.populate_contestants.start()
         asyncio.create_task(self.selfbot.start(SELFBOT_TOKEN))
         await self.selfbot.wait_until_ready()
         
         print(self.selfbot.user.name)     
-        await self._init_roles()
-        await asyncio.sleep(10)
-        guild = self.bot.get_guild(GUILD_ID)
-        members = await guild.fetch_members().flatten()
+        # await self._init_roles()
+        # await asyncio.sleep(10)
+        # guild = self.bot.get_guild(GUILD_ID)
+        # members = await guild.fetch_members().flatten()
         
-        for member in members:
-            if member.bot: continue
+        # for member in members:
+        #     if member.bot: continue
             
-            now_role = None
-            for role in member.roles:
-                if role in bytecoin_role_map.values():
-                    now_role = role
-                    break
-            if now_role is not None:
-                last_role[member.id] = now_role
+        #     now_role = None
+        #     for role in member.roles:
+        #         if role in bytecoin_role_map.values():
+        #             now_role = role
+        #             break
+        #     if now_role is not None:
+        #         last_role[member.id] = now_role
 
-        self.backup_yagpdb.start()
-        self.update_xp_roles.start()
-        self.update_total_coins.start()
-        self.populate_contestants.start()
+        # self.backup_yagpdb.start()
+        # self.update_xp_roles.start()
+        # self.update_total_coins.start()
     
     
     @commands.Cog.listener()
