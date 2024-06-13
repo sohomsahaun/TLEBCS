@@ -13,8 +13,8 @@ async def check_firestore_connection():
     try:
         # Attempt to read a document from a test collection
         doc_ref = client.collection('test_connection').document('connection_check')
-        await asyncio.wait_for(doc_ref.set({'check': True}), timeout=0.5)  # Timeout after 0.5 seconds
-        doc = await asyncio.wait_for(doc_ref.get(), timeout=0.5)  # Timeout after 0.5 seconds
+        await asyncio.wait_for(doc_ref.set({'check': True}), timeout=2) 
+        doc = await asyncio.wait_for(doc_ref.get(), timeout=2)  
         return doc.exists
     except asyncio.TimeoutError:
         print("Firestore connection check timed out.")
@@ -26,7 +26,7 @@ async def check_firestore_connection():
 async def wait_for_firestore_connection():
     while not await check_firestore_connection():
         print("Waiting for Firestore connection...")
-        await asyncio.sleep(0.1)
+        await asyncio.sleep(0.3)
 
 # Wrapper function to ensure Firestore connection
 def ensure_firestore_connection(func):
@@ -119,6 +119,7 @@ class LeagueDBConn:
     @ensure_firestore_connection
     async def get_season_results(self, season, league_type):
         if self.leaderboard_cache_updated:
+            print("Using cache")
             return self.leaderboard_cache
 
         leagues_ref = client.collection('leagues')
