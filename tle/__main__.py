@@ -4,8 +4,6 @@ import distutils.util
 import logging
 import os
 import discord
-import uvicorn
-from fastapi import FastAPI
 from logging.handlers import TimedRotatingFileHandler
 from os import environ
 from pathlib import Path
@@ -45,7 +43,7 @@ def setup():
     font_downloader.maybe_download()
 
 
-def main(app):
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--nodb', action='store_true')
     args = parser.parse_args()
@@ -80,7 +78,6 @@ def main(app):
 
     # Restrict bot usage to inside guild channels only.
     bot.add_check(no_dm_check)
-    bot.app = app
 
     # cf_common.initialize needs to run first, so it must be set as the bot's
     # on_ready event handler rather than an on_ready listener.
@@ -101,10 +98,5 @@ def main(app):
 
 
 if __name__ == '__main__':
-    app = FastAPI()
+    main(app)
     
-    @app.on_event("startup")
-    async def startup_event():
-        main(app)
-    
-    uvicorn.run(app, host="0.0.0.0", port=8080)

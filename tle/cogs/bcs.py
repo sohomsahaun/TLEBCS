@@ -17,7 +17,6 @@ import datetime
 gi.require_version('Pango', '1.0')
 gi.require_version('PangoCairo', '1.0')
 from gi.repository import Pango, PangoCairo
-from fastapi import APIRouter
 
 from mee6_py_api import API
 from discord.ext import commands, tasks
