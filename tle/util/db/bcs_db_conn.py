@@ -67,6 +67,12 @@ class LeagueDBConn:
         return doc.to_dict() if doc.exists else None
     
     @ensure_firestore_connection
+    async def get_contestants(self):
+        contestants_ref = client.collection('league_contestants')
+        contestants = await contestants_ref.get()
+        return {int(contestant.id): contestant.to_dict() for contestant in contestants}
+    
+    @ensure_firestore_connection
     async def start_new_league(self, league_type, season):
         leagues_ref = client.collection('leagues')
         query = leagues_ref.where('type', '==', league_type).order_by('season', direction=firestore.Query.DESCENDING).limit(1)

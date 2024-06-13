@@ -1,0 +1,101 @@
+import importlib
+import asyncio
+from typing import List, Tuple
+import requests
+from fastapi import FastAPI
+
+# Import the bcs_db_conn module from the tle/util/db/ directory
+spec = importlib.util.spec_from_file_location("bcs_db_conn", "tle/util/db/bcs_db_conn.py")
+bcs_db_conn = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bcs_db_conn)
+
+app = FastAPI()
+
+# Placeholder for relevant variables
+league_db = bcs_db_conn.LeagueDBConn()
+# Placeholder for database functions
+
+@app.get('/hello')
+async def hello():
+    return {"message": "Hello World"}
+
+@app.get('/leaderboard')
+async def leaderboard(season: int):
+    results = await league_db.get_season_results(season, "BPL")
+    contestants = await league_db.get_contestants()
+    
+    # print first 10 contestant
+    cnt = 10
+    for contestant_id in contestants:
+        print(contestants[contestant_id])
+        cnt -= 1
+        if cnt == 0:
+            break
+
+    results.sort(key=lambda x: x[1], reverse=True)
+
+    results = results[:10]
+
+    jsonData = []
+    for (i, (contestant_id, contestant_points)) in enumerate(results):
+        name, cf_handle, vjudge_handle, university = contestants[contestant_id]
+
+        member_entry = {
+            "name": name,
+            "rank": i + 1,
+            "points": contestant_points,
+            "cf_handle": cf_handle,
+            "vjudge_handle": vjudge_handle,
+            "university": university
+        }
+
+        jsonData.append(member_entry)
+
+    return {"details": "leaderboard for a season", "season": season, "data": jsonData}
+
+# @app.get('/bytecoins/leaderboard', tags=['bytecoins'])
+# async def bytecoins_leaderboard():
+#     mp = dict()
+#     for i in range(5):
+#         url = f"https://yagpdb.xyz/api/{GUILD_ID}/reputation/leaderboard?limit=100&offset={i * 100}"
+#         top_users = requests.get(url).json()
+#         for user in top_users:
+#             mp[user['user_id']] = user['points']
+#         await asyncio.sleep(3)
+
+#     guild = None  # Replace with actual guild instance
+#     jsonData = []
+#     for (i, (user_id, points)) in enumerate(mp.items()):
+#         member = guild.get_member(user_id) if guild else None  # Replace with actual member retrieval
+#         member_entry = {
+#             "rank": i + 1,
+#             "name": str(member),
+#             "points": points
+#         }
+
+#         jsonData.append(member_entry)
+
+#     return jsonData
+
+@app.get('/user')
+async def get_user_metadata(user_id: int):
+    contestant_data = await league_db.get_contestant(user_id)
+    name = contestant_data['name']
+    cf_handle = contestant_data['cf_handle']
+    vjudge_handle = contestant_data['vjudge_handle']
+    university = contestant_data['university']
+
+    contestant_results = await league_db.get_contestant_results(user_id)
+    points = sum(result[1] for result in contestant_results)
+    return {
+        "name": name,
+        "cf_handle": cf_handle,
+        "vjudge_handle": vjudge_handle,
+        "current_league_points": points,
+        "university": university
+    }
+
+# Start the FastAPI server
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
