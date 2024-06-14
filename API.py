@@ -37,6 +37,22 @@ async def user_league_data(user_id: int, season: int, league_type: str):
         return {"details": "no data"}
     return user_data
 
+@app.get('/university', summary="Get university wise data")
+async def university():
+    contestants = await league_db.get_contestants()
+
+    university_data = {}
+    for contestant_id, contestant_data in contestants.items():
+        university = contestant_data.get('university', None)
+        if university is None:
+            university = 'Unlisted'
+        if university not in university_data:
+            university_data[university] = {'count': 0, 'contestants': []}
+        university_data[university]['count'] += 1
+        university_data[university]['contestants'].append(contestant_data.get('name', contestant_id))
+
+    return university_data
+
 @app.get('/leaderboard')
 async def leaderboard(season: int, skip: int = 0, limit: Optional[int] = 20):
     results = await league_db.get_season_results(season, "BPL")
