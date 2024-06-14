@@ -115,7 +115,8 @@ async def get_user_metadata(user_id: int):
     university = contestant_data['university']
 
     contestant_results = await league_db.get_contestant_results(user_id)
-    points = sum(result[1] for result in contestant_results)
+    print(contestant_results)
+    points = sum(result['point'] for result in contestant_results)
     return {
         "name": name,
         "cf_handle": cf_handle,
