@@ -109,10 +109,12 @@ async def leaderboard(season: int, skip: int = 0, limit: Optional[int] = 20):
 @app.get('/user')
 async def get_user_metadata(user_id: int):
     contestant_data = await league_db.get_contestant(user_id)
-    name = contestant_data['name']
-    cf_handle = contestant_data['cf_handle']
-    vjudge_handle = contestant_data['vjudge_handle']
-    university = contestant_data['university']
+    if not contestant_data:
+        return {"details": "doesn't exist"}
+    name = contestant_data.get('name', None)
+    cf_handle = contestant_data.get('cf_handle', None)
+    vjudge_handle = contestant_data.get('vjudge_handle', None)
+    university = contestant_data.get('university', None)
 
     contestant_results = await league_db.get_contestant_results(user_id)
     print(contestant_results)
