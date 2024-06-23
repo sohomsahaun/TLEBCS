@@ -288,7 +288,7 @@ async def get_cf_contest_standings(contestId: int):
         }
         await cf_db.save_contest_standings(contestId, data_to_upload)
 
-        return bd_standings
+        return data_to_upload
     except Exception as e:
         print("Error fetching cf contest standings", e)
         return []
