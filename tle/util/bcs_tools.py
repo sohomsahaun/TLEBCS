@@ -46,4 +46,4 @@ async def vjudge_scraper(contest_id: int, penalty_const: int = 5):
             'penalty': penalty
         }
     
-    return result
+    return result, res['title']

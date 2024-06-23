@@ -665,7 +665,8 @@ class BCS(commands.Cog):
     async def update_ssc_result(self, ctx, contest_id: int, *, exclude: str = ""):
         if ctx.guild.id != GUILD_ID:
             return
-        result = await vjudge_scraper(contest_id)
+        result, contest_name = await vjudge_scraper(contest_id)
+        contest_url = f"https://vjudge.net/contest/{contest_id}"
 
         try:
             excluded = [x.strip() for x in exclude.split(",")]
@@ -679,7 +680,7 @@ class BCS(commands.Cog):
         for i, user in enumerate(result):
             user["rank"] = i + 1
 
-        id = await league_db.add_contest(contest_id, "VJudge")
+        id = await league_db.add_contest(contest_id, "VJudge", contest_name, contest_url)
 
         arank = 0
         batch = []
@@ -813,7 +814,7 @@ class BCS(commands.Cog):
 
         value = await self._get_bytecoin_value()
 
-        await channel.edit(name=f"TVL: {int(value*coins)}")
+        await channel.edit(name=f"TVL: {int(value*coins)} BDT")
 
     @tasks.loop(minutes=30)
     async def update_total_coins(self):
@@ -913,7 +914,7 @@ class BCS(commands.Cog):
                 continue
 
             role = [role for role in member.roles if role.id in ALLOWED_ROLES]
-            if len(role) != 1:
+            if len(role) == 0:
                 continue
             name = str(member)
             cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
@@ -1037,7 +1038,8 @@ class BCS(commands.Cog):
     async def cf_update(self, participated, rank, contest_id, contest_name):
         print("START CF UPDATE")
         # this id is the incremental id of the contest in the database
-        id = await league_db.add_contest(contest_id, "CodeForces")
+        contest_url = f"https://codeforces.com/contest/{contest_id}"
+        id = await league_db.add_contest(contest_id, "CodeForces", contest_name, contest_url)
 
         ranklist = []
 

@@ -151,7 +151,7 @@ class LeagueDBConn:
         return league[0].to_dict() if league else None
 
     @ensure_firestore_connection
-    async def add_contest(self, contest_real_id, contest_type):
+    async def add_contest(self, contest_real_id, contest_type, contest_name, contest_url):
         contests_ref = client.collection("contests")
         query = (
             contests_ref.where("contest_real_id", "==", contest_real_id)
@@ -173,6 +173,8 @@ class LeagueDBConn:
         contest_data = {
             "contest_real_id": contest_real_id,
             "type": contest_type,
+            "name": contest_name,
+            "url": contest_url,
             "timestamp": int(time.time()),
         }
 
