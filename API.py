@@ -53,7 +53,6 @@ async def user_league_data(user_id: int, season: int, league_type: str):
     # attach contest info to user data
     for row in user_data:
         contest_id = row["contest_id"]
-        print(contest_id)
         # convert contestent_id to string for json serialization not causing overflow issues
         row["contestant_id"] = str(row["contestant_id"])
         contest_data = contests.get(contest_id, None)
@@ -101,7 +100,6 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
     contestants = await league_db.get_contestants()
 
     paginated_results = results[(page - 1) * size : page * size]
-    print(paginated_results)
 
     jsonData = []
     for i, (contestant_id, contestant_points) in enumerate(paginated_results):
