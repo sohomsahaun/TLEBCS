@@ -151,11 +151,12 @@ class LeagueDBConn:
         return league[0].to_dict() if league else None
 
     @ensure_firestore_connection
-    async def add_contest(self, contest_real_id: int, contest_type, contest_name, contest_url):
+    async def add_contest(
+        self, contest_real_id: int, contest_type, contest_name, contest_url
+    ):
         contests_ref = client.collection("contests")
-        query = (
-            contests_ref.where("contest_real_id", "==", contest_real_id)
-            .where("type", "==", contest_type)
+        query = contests_ref.where("contest_real_id", "==", contest_real_id).where(
+            "type", "==", contest_type
         )
         contests = await query.get()
 
@@ -381,6 +382,19 @@ class XPDbConn:
         users_ref = client.collection("xp_users")
         users = await users_ref.get()
         return [(int(user.id), user.to_dict()["level"]) for user in users]
+
+
+class CFDBConn:
+    @ensure_firestore_connection
+    async def get_contest_standings(self, contestId: int):
+        doc_ref = client.collection("cf_standings").document(str(contestId))
+        doc = await doc_ref.get()
+        return doc.to_dict() if doc.exists else None
+
+    @ensure_firestore_connection
+    async def save_contest_standings(self, contestId: int, standings: list):
+        doc_ref = client.collection("cf_standings").document(str(contestId))
+        await doc_ref.set(standings)
 
 
 async def main():

@@ -5,6 +5,7 @@ import requests
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
+import time
 
 # Import the bcs_db_conn module from the tle/util/db/ directory
 spec = importlib.util.spec_from_file_location(
@@ -26,6 +27,7 @@ app.add_middleware(
 
 # Placeholder for relevant variables
 league_db = bcs_db_conn.LeagueDBConn()
+cf_db = bcs_db_conn.CFDBConn()
 # Placeholder for database functions
 
 
@@ -170,6 +172,123 @@ async def get_user_metadata(user_id: int):
         "vjudge_handle": vjudge_handle,
         "university": university,
     }
+
+
+@app.get("/cf_contests", summary="Get list of recent finished contests")
+async def get_cf_contests():
+    try:
+        response = requests.get("https://codeforces.com/api/contest.list?gym=false")
+        data = response.json()
+        if data["status"] != "OK":
+            return []
+
+        contests = data["result"]
+        # return contests having id >= 1975
+        contests = [
+            contest
+            for contest in contests
+            if contest["id"] >= 1975 and contest["phase"] == "FINISHED"
+        ]
+        # sort contests by id in descending order
+        contests.sort(key=lambda x: x["id"], reverse=True)
+        return contests
+    except Exception as e:
+        print("Error fetching cf contests", e)
+        # return at least one contest to show in the UI when CF API is down
+        return [
+            {
+                "id": 1978,
+                "name": "Codeforces Round 953 (Div. 2)",
+                "type": "CF",
+                "phase": "FINISHED",
+                "frozen": False,
+                "durationSeconds": 7200,
+                "startTimeSeconds": 1718528700,
+                "relativeTimeSeconds": 650029,
+            },
+        ]
+
+
+@app.get("/cf_contest_standings", summary="Get BD standings for a contest")
+async def get_cf_contest_standings(contestId: int):
+    if contestId < 1975:
+        return {"details": "Need contest id >= 1975"}
+    try:
+        # Check if standings are already in the DB
+        standings = await cf_db.get_contest_standings(contestId)
+        if standings:
+            print(
+                "Fetched standings from DB for",
+                len(standings),
+                "users",
+                "in contest",
+                contestId,
+            )
+            return standings
+
+        # Fetch standings from Codeforces API
+        response = requests.get(
+            f"https://codeforces.com/api/contest.standings?contestId={contestId}&from=1&showUnofficial=false"
+        )
+        data = response.json()
+        if data["status"] != "OK":
+            return []
+
+        rows = data["result"]["rows"]
+        handles = [row["party"]["members"][0]["handle"] for row in rows]
+
+        print("Fetched standings for", len(handles), "users", "in contest", contestId)
+
+        # Fetch user info using user.ratedList API
+        response = requests.get(
+            f"https://codeforces.com/api/user.ratedList?activeOnly=false&includeRetired=true&contestId={contestId}"
+        )
+        user_data = response.json()
+        user_info = {}
+        if user_data["status"] == "OK":
+            for user in user_data["result"]:
+                user_info[user["handle"]] = user
+
+        print("Fetched user info for", len(user_info), "users")
+
+        # Filter Bangladeshi contestants and prepare standings
+        bd_standings = []
+        for row in rows:
+            handle = row["party"]["members"][0]["handle"]
+            if handle in user_info and user_info[handle].get("country") == "Bangladesh":
+                bd_standings.append(
+                    {
+                        "rank": row["rank"],
+                        "handle": handle,
+                        "points": row["points"],
+                        "penalty": row["penalty"],
+                        "user_info": user_info[handle],
+                    }
+                )
+
+        # sort standings by rank
+        bd_standings.sort(key=lambda x: x["rank"])
+        print("Fetched standings for", len(bd_standings), "Bangladeshi users")
+
+        # take top 100 users
+        bd_standings = bd_standings[:100]
+        # there is a limit of 1 MB to a document in firebase
+        # per user we use using around 0.6 KB of data, so 100 users will be fine
+        # print(bd_standings)
+
+        # Store standings in DB
+        print("Saving standings in DB for the top 100 users")
+        data_to_upload = {
+            "contest": data["result"]["contest"],
+            "problems": data["result"]["problems"],
+            "standings": bd_standings,
+        }
+        await cf_db.save_contest_standings(contestId, data_to_upload)
+
+        return bd_standings
+    except Exception as e:
+        print("Error fetching cf contest standings", e)
+        return []
 
 
 # Start the FastAPI server
