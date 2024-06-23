@@ -53,13 +53,16 @@ async def user_league_data(user_id: int, season: int, league_type: str):
     # attach contest info to user data
     for row in user_data:
         contest_id = row["contest_id"]
+        print(contest_id)
         # convert contestent_id to string for json serialization not causing overflow issues
         row["contestant_id"] = str(row["contestant_id"])
         contest_data = contests.get(contest_id, None)
         if contest_data:
             row["contest_real_id"] = contest_data["contest_real_id"]
             row["contest_type"] = contest_data["type"]
-            row["contest_timestamp"] = contest_data["timestamp"]
+            # row["contest_timestamp"] = contest_data["timestamp"]
+            row["contest_name"] = contest_data["name"]
+            row["contest_url"] = contest_data["url"]
 
     return user_data
 

@@ -362,7 +362,7 @@ class BCS(commands.Cog):
 
     @commands.has_role("Bot Mod")
     @bcs.command(brief="Gift bytecoins to top 3")
-    async def contest_update(self, ctx, contest_id, *, contest_name):
+    async def contest_update(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
         url = f"https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}"
@@ -447,10 +447,10 @@ class BCS(commands.Cog):
         #     await asyncio.sleep(2.5)
 
     @bcs.command(brief="Test contest update")
-    async def contest_update2(self, ctx, contest_id, *, contest_name):
+    async def contest_update2(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
-        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true"
+        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}"
         res = requests.get(url).json()
 
         coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
@@ -1035,7 +1035,7 @@ class BCS(commands.Cog):
 
         await ctx.send(embed=embed)
 
-    async def cf_update(self, participated, rank, contest_id, contest_name):
+    async def cf_update(self, participated, rank, contest_id: int, contest_name):
         print("START CF UPDATE")
         # this id is the incremental id of the contest in the database
         contest_url = f"https://codeforces.com/contest/{contest_id}"

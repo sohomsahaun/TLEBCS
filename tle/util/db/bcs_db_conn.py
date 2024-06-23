@@ -105,7 +105,7 @@ class LeagueDBConn:
         last_league = await query.get()
 
         if last_league:
-            last_league_id = last_league[0].id
+            last_league_id = int(last_league[0].id)
             # Check if the last league already has an end time, if so, don't update
             last_league = last_league[0].to_dict()
             if last_league.get("season_end_time", None) == None:
@@ -151,24 +151,24 @@ class LeagueDBConn:
         return league[0].to_dict() if league else None
 
     @ensure_firestore_connection
-    async def add_contest(self, contest_real_id, contest_type, contest_name, contest_url):
+    async def add_contest(self, contest_real_id: int, contest_type, contest_name, contest_url):
         contests_ref = client.collection("contests")
         query = (
             contests_ref.where("contest_real_id", "==", contest_real_id)
             .where("type", "==", contest_type)
-            .limit(1)
         )
-        contest = await query.get()
+        contests = await query.get()
 
-        if contest:
-            contest_id = contest[0].id
+        for contest in contests:
+            # contest_id is int, contest.id is str
+            contest_id = int(contest.id)
             contest_results_query = client.collection("contest_results").where(
                 "contest_id", "==", contest_id
             )
             contest_results = await contest_results_query.get()
             for result in contest_results:
                 await result.reference.delete()
-            await contests_ref.document(contest_id).delete()
+            await contests_ref.document(contest.id).delete()
 
         contest_data = {
             "contest_real_id": contest_real_id,
@@ -200,17 +200,21 @@ class LeagueDBConn:
     async def add_contest_results(self, results, season_id=None, league_type=None):
         batch = client.batch()
         contest_results_ref = client.collection("contest_results")
+        server_rank = 1
         for contestant_id, contest_id, rank, point in results:
-            batch.add(
-                contest_results_ref,
+            doc_ref = contest_results_ref.document()
+            batch.set(
+                doc_ref,
                 {
                     "contestant_id": contestant_id,
-                    "contest_id": contest_id,
+                    "contest_id": int(contest_id),
                     "rank": rank,
                     "point": point,
+                    "server_rank": server_rank,
                     "timestamp": int(time.time()),
                 },
             )
+            server_rank += 1
         await batch.commit()
 
         if (season_id, league_type) in self.leaderboard_cache:
@@ -233,7 +237,6 @@ class LeagueDBConn:
         if not league:
             return []
 
-        league_id = league[0].id
         league_data = league[0].to_dict()
         start_time = league_data["season_start_time"]
         end_time = league_data.get("season_end_time", int(time.time()))
@@ -285,7 +288,9 @@ class LeagueDBConn:
                 return []
 
         start_time = league["season_start_time"]
-        end_time = league.get("season_end_time", int(time.time()))
+        end_time = league.get("season_end_time")
+        if not end_time:
+            end_time = int(time.time())
 
         contest_results_ref = client.collection("contest_results")
         query = (
@@ -351,7 +356,7 @@ class VjudgeDbConn:
         users_ref = client.collection("vjudge_users")
         query = users_ref.where("handle", "==", handle).limit(1)
         user = await query.get()
-        return user[0].id if user else None
+        return int(user[0].id) if user else None
 
     @ensure_firestore_connection
     async def remove_vjudge_user(self, id):
@@ -375,7 +380,7 @@ class XPDbConn:
     async def get_all_users(self):
         users_ref = client.collection("xp_users")
         users = await users_ref.get()
-        return [(user.id, user.to_dict()["level"]) for user in users]
+        return [(int(user.id), user.to_dict()["level"]) for user in users]
 
 
 async def main():
