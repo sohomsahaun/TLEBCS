@@ -262,6 +262,9 @@ async def get_cf_contest_standings(contestId: int):
                         "handle": handle,
                         "points": row["points"],
                         "penalty": row["penalty"],
+                        "successfulHackCount": row["successfulHackCount"],
+                        "unsuccessfulHackCount": row["unsuccessfulHackCount"],
+                        "problemResults": row["problemResults"],
                         "user_info": user_info[handle],
                     }
                 )
