@@ -273,6 +273,8 @@ async def get_cf_contest_standings(contestId: int):
         bd_standings.sort(key=lambda x: x["rank"])
         print("Fetched standings for", len(bd_standings), "Bangladeshi users")
 
+        official_contestant_count = len(bd_standings)
+
         # take top 100 users
         bd_standings = bd_standings[:100]
         # there is a limit of 1 MB to a document in firebase
@@ -282,6 +284,7 @@ async def get_cf_contest_standings(contestId: int):
         # Store standings in DB
         print("Saving standings in DB for the top 100 users")
         data_to_upload = {
+            "official_contestant_count": official_contestant_count,
             "contest": data["result"]["contest"],
             "problems": data["result"]["problems"],
             "standings": bd_standings,
