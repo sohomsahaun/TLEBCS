@@ -58,11 +58,11 @@ async def user_league_data(user_id: int, season: int, league_type: str):
         row["contestant_id"] = str(row["contestant_id"])
         contest_data = contests.get(contest_id, None)
         if contest_data:
-            row["contest_real_id"] = contest_data["contest_real_id"]
-            row["contest_type"] = contest_data["type"]
-            # row["contest_timestamp"] = contest_data["timestamp"]
-            row["contest_name"] = contest_data["name"]
-            row["contest_url"] = contest_data["url"]
+            row["contest_real_id"] = contest_data.get("contest_real_id", None)
+            row["contest_type"] = contest_data.get("type", None)
+            row["contest_timestamp"] = contest_data.get("timestamp", None)
+            row["contest_name"] = contest_data.get("name", None)
+            row["contest_url"] = contest_data.get("url", None)
 
     return user_data
 
