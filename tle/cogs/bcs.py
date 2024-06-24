@@ -44,7 +44,6 @@ BYTECOIN_VALUE_CHANNEL_ID = int(environ.get("BYTECOIN_VALUE_CHANNEL_ID", 0))
 LEAGUE_SEASON_CHANNEL_ID = int(environ.get("LEAGUE_SEASON_CHANNEL_ID", 0))
 
 last_role = {}
-vjudge_db = None
 xp_role_map = {}
 bytecoin_role_map = {}
 
@@ -455,6 +454,7 @@ class BCS(commands.Cog):
         #     await self._get_user_bytecoins(member)
         #     await asyncio.sleep(2.5)
 
+    @commands.has_role("Bot Mod")
     @bcs.command(brief="Test contest update")
     async def contest_update2(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
@@ -670,6 +670,7 @@ class BCS(commands.Cog):
         if member3 != None:
             await self._gift(ctx.channel, member3, 15)
 
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
     @bcs.command(brief="add vjudge ssc ranklist to league")
     async def update_ssc_result(self, ctx, contest_id: int, *, exclude: str = ""):
         if ctx.guild.id != GUILD_ID:
