@@ -48,10 +48,23 @@ class LeagueDBConn:
         self.contest_cache = None
 
     @ensure_firestore_connection
-    async def add_contestant(self, contestant_id, university):
+    async def add_contestant(self, contestant_id, name, cf_handle, vjudge_handle, university):
         doc_ref = client.collection("league_contestants").document(str(contestant_id))
-        await doc_ref.set({"university": university})
-        self.contestant_cache = None
+        await doc_ref.set(
+            {
+                "name": name,
+                "cf_handle": cf_handle,
+                "vjudge_handle": vjudge_handle,
+                "university": university,
+            }
+        )
+        if self.contestant_cache:
+            self.contestant_cache[contestant_id] = {
+                "name": name,
+                "cf_handle": cf_handle,
+                "vjudge_handle": vjudge_handle,
+                "university": university,
+            }
 
     @ensure_firestore_connection
     async def add_contestants(self, contestants):

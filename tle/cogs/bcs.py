@@ -331,6 +331,22 @@ class BCS(commands.Cog):
         except Exception as e:
             print(e)
 
+    @commands.Cog.listener()
+    async def on_member_update(self, before, after):
+        await self.single_user_update(after)
+
+    @commands.Cog.listener()
+    async def on_user_update(self, before, after):
+        guild = self.bot.get_guild(GUILD_ID)
+        member = discord.utils.get(guild.members, id=before.id)
+        if member is None:
+            return
+        await self.single_user_update(member)
+
+    @commands.Cog.listener()
+    async def on_member_join(self, member):
+        await self.single_user_update(member)
+
     @commands.group(brief="BCS commands", invoke_without_command=True)
     async def bcs(self, ctx):
         """All the custom commands for BCS"""
@@ -925,6 +941,16 @@ class BCS(commands.Cog):
         await league_db.add_contestants(batch)
         print("DONE")
 
+    async def single_user_update(self, member: discord.Member):
+        role = [role for role in member.roles if role.id in ALLOWED_ROLES]
+        if len(role) == 0:
+            return
+
+        cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
+        vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
+
+        await league_db.add_contestant(member.id, str(member), cf_handle, vjudge_handle, role[0].name)
+
     @commands.group(brief="league commands", invoke_without_command=True)
     async def league(self, ctx):
         await ctx.send_help(ctx.command)
@@ -1001,10 +1027,14 @@ class BCS(commands.Cog):
             leaderboard_ranklist.append((rank, str(member), uni, rating, points))
 
         discord_file = get_leaderboard_image(leaderboard_ranklist)
-        await ctx.send(file=discord_file)
+        leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
+        embed = discord.Embed(title=f"FULL LEADERBOARD HERE", url=leaderboard_url)
+        embed.set_image(url="attachment://leaderboard.png")
+
+        await ctx.send(file=discord_file, embed=embed)
 
     @league.command(brief="Show individual rank")
-    async def rank(self, ctx, member: discord.Member = None):
+    async def rank(self, ctx: commands.Context, member: discord.Member = None):
         if ctx.guild.id != GUILD_ID:
             return
         if member == None:
@@ -1033,7 +1063,7 @@ class BCS(commands.Cog):
         embed = discord.Embed(title=title, description=description)
         embed.set_footer(text=f"BPL Season {season}")
 
-        await ctx.send(embed=embed)
+        await ctx.reply(embed=embed)
 
     async def cf_update(self, participated, rank, contest_id: int, contest_name):
         print("START CF UPDATE")
