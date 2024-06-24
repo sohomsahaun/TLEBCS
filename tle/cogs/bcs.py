@@ -26,7 +26,7 @@ from tle.util.bcs_tools import vjudge_scraper
 from tle.util import codeforces_common as cf_common
 from tle.constants import TLE_ADMIN, TLE_MODERATOR, ALLOWED_ROLES
 
-import tle.util.db
+from tle.util.db import xp_db, vjudge_db, league_db
 
 GUILD_ID = int(environ.get("GUILD_ID"))
 GIFT_ROLE = environ.get("GIFT_ROLE", "Gifter")
@@ -187,13 +187,6 @@ class BCS(commands.Cog):
         self.bot.selfbot = self.selfbot
         self.first = True
         self.league_first = True
-        global vjudge_db, xp_db, league_db
-        # xp_db = tle.util.db.XPDbConn(tle.constants.XP_DB_FILE_PATH)
-        # vjudge_db = tle.util.db.VjudgeDbConn(tle.constants.VJUDGE_DB_FILE_PATH)
-        # league_db = tle.util.db.LeagueDBConn(tle.constants.LEAGUE_DB_FILE_PATH)
-        xp_db = tle.util.db.XPDbConn()
-        vjudge_db = tle.util.db.VjudgeDbConn()
-        league_db = tle.util.db.LeagueDBConn()
 
         async def sos(bot, exception):
             mod_channel = bot.get_channel(MOD_CHANNEL_ID)
@@ -747,6 +740,7 @@ class BCS(commands.Cog):
         await ctx.send(
             f"**{ctx.author.mention} your vjudge handle has been set to `{handle}`**"
         )
+        await self.single_user_update(ctx.author)
 
     @vjudge.command(brief="get vjudge handle")
     async def get_handle(self, ctx, member: discord.Member):
@@ -1028,9 +1022,12 @@ class BCS(commands.Cog):
 
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
-        embed = discord.Embed(title=f"FULL LEADERBOARD HERE", url=leaderboard_url)
+        
+        embed = discord.Embed(title=f"Top 15 - BPL Season {season}")
+        embed.set_author(name=f"Full leaderboard: {leaderboard_url}", url=leaderboard_url)
         embed.set_image(url="attachment://leaderboard.png")
-
+        embed.set_footer(text=f"BCS - Bangladesh Competitive Programming Society", icon_url="https://cdn.discordapp.com/icons/816054133999665272/14a75ae8ca8f1bcafe6d2f67479d2ad3.webp")
+        
         await ctx.send(file=discord_file, embed=embed)
 
     @league.command(brief="Show individual rank")

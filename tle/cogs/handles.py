@@ -31,6 +31,9 @@ from tle.util import tasks
 from tle.util import db
 from tle import constants
 
+# BCS ADDONS
+from tle.util.db import league_db, vjudge_db
+
 from PIL import Image, ImageFont, ImageDraw
 
 _HANDLES_PER_PAGE = 15
@@ -834,6 +837,17 @@ class Handles(commands.Cog):
     @discord_common.send_error_if(HandleCogError, cf_common.HandleIsVjudgeError)
     async def cog_command_error(self, ctx, error):
         pass
+
+    # BCS EXTENSION
+    async def single_user_update(self, member: discord.Member):
+        role = [role for role in member.roles if role.id in constants.ALLOWED_ROLES]
+        if len(role) == 0:
+            return
+
+        cf_handle = cf_common.user_db.get_handle(member.id, constants.GUILD_ID)
+        vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
+
+        await league_db.add_contestant(member.id, str(member), cf_handle, vjudge_handle, role[0].name)
 
 
 def setup(bot):
