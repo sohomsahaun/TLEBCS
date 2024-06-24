@@ -1024,8 +1024,8 @@ class BCS(commands.Cog):
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
         
-        embed = discord.Embed(title=f"Top 15 - BPL Season {season}")
-        embed.set_author(name=f"Full leaderboard: {leaderboard_url}", url=leaderboard_url)
+        embed = discord.Embed(title=f"Top 15 - BPL Season {season}", description="Full Leaderboard: [https://therealbcs.com/bpl?tab=leaderboard](https://therealbcs.com/bpl?tab=leaderboard)")
+        # embed.set_author(name=f"Full leaderboard: {leaderboard_url}", url=leaderboard_url)
         embed.set_image(url="attachment://leaderboard.png")
         embed.set_footer(text=f"BCS - Bangladesh Competitive Programming Society", icon_url="https://cdn.discordapp.com/icons/816054133999665272/14a75ae8ca8f1bcafe6d2f67479d2ad3.webp")
         
