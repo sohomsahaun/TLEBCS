@@ -385,16 +385,29 @@ class XPDbConn:
 
 
 class CFDBConn:
+    def __init__(self):
+        self.contest_standings_cache = {}
+
     @ensure_firestore_connection
     async def get_contest_standings(self, contestId: int):
+        if (
+            contestId in self.contest_standings_cache
+            and self.contest_standings_cache[contestId]
+        ):
+            print("Using cache for contest standings")
+            return self.contest_standings_cache[contestId]
         doc_ref = client.collection("cf_standings").document(str(contestId))
         doc = await doc_ref.get()
-        return doc.to_dict() if doc.exists else None
+        standing = doc.to_dict() if doc.exists else None
+        if standing:
+            self.contest_standings_cache[contestId] = standing
+        return standing
 
     @ensure_firestore_connection
     async def save_contest_standings(self, contestId: int, standings: list):
         doc_ref = client.collection("cf_standings").document(str(contestId))
         await doc_ref.set(standings)
+        self.contest_standings_cache[contestId] = standings
 
 
 async def main():

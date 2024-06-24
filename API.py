@@ -220,13 +220,6 @@ async def get_cf_contest_standings(
             # Check if standings are already in the DB
             standings = await cf_db.get_contest_standings(contestId)
             if standings:
-                print(
-                    "Fetched standings from DB (cache) for",
-                    len(standings),
-                    "users",
-                    "in contest",
-                    contestId,
-                )
                 return standings
 
         # Fetch standings from Codeforces API
