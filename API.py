@@ -210,21 +210,24 @@ async def get_cf_contests():
 
 
 @app.get("/cf_contest_standings", summary="Get BD standings for a contest")
-async def get_cf_contest_standings(contestId: int):
+async def get_cf_contest_standings(
+    contestId: int, forceRefresh: Optional[bool] = False
+):
     if contestId < 1975:
         return {"details": "Need contest id >= 1975"}
     try:
-        # Check if standings are already in the DB
-        standings = await cf_db.get_contest_standings(contestId)
-        if standings:
-            print(
-                "Fetched standings from DB for",
-                len(standings),
-                "users",
-                "in contest",
-                contestId,
-            )
-            return standings
+        if not forceRefresh:
+            # Check if standings are already in the DB
+            standings = await cf_db.get_contest_standings(contestId)
+            if standings:
+                print(
+                    "Fetched standings from DB (cache) for",
+                    len(standings),
+                    "users",
+                    "in contest",
+                    contestId,
+                )
+                return standings
 
         # Fetch standings from Codeforces API
         response = requests.get(
