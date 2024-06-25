@@ -118,7 +118,7 @@ class LeagueDBConn:
         last_league = await query.get()
 
         if last_league:
-            last_league_id = int(last_league[0].id)
+            last_league_id = last_league[0].id
             # Check if the last league already has an end time, if so, don't update
             last_league = last_league[0].to_dict()
             if last_league.get("season_end_time", None) == None:
