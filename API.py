@@ -110,11 +110,13 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
             cf_handle = None
             vjudge_handle = None
             university = None
+            cf_rating = None
         else:
-            name = contestants[contestant_id].get("name", None)
+            name = contestants[contestant_id].get("name", "Unknown")
             cf_handle = contestants[contestant_id].get("cf_handle", None)
             vjudge_handle = contestants[contestant_id].get("vjudge_handle", None)
             university = contestants[contestant_id].get("university", None)
+            cf_rating = contestants[contestant_id].get("cf_rating", None)
 
         member_entry = {
             "name": name,
@@ -124,6 +126,7 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
             "cf_handle": cf_handle,
             "vjudge_handle": vjudge_handle,
             "university": university,
+            "cf_rating": cf_rating,
         }
 
         jsonData.append(member_entry)
@@ -165,12 +168,14 @@ async def get_user_metadata(user_id: int):
     cf_handle = contestant_data.get("cf_handle", None)
     vjudge_handle = contestant_data.get("vjudge_handle", None)
     university = contestant_data.get("university", None)
+    cf_rating = contestant_data.get("cf_rating", None)
 
     return {
         "name": name,
         "cf_handle": cf_handle,
         "vjudge_handle": vjudge_handle,
         "university": university,
+        "cf_rating": cf_rating
     }
 
 

@@ -309,7 +309,7 @@ class BCS(commands.Cog):
             return
         try:
             await member.add_roles(role)
-            print("Bytecoin role updated for", str(member))
+            print("Bytecoin role updated for", member.name)
 
             if member.id in last_role and last_role[member.id] == role:
                 return
@@ -318,7 +318,7 @@ class BCS(commands.Cog):
 
             channel = self.bot.get_channel(BYTECOIN_CHANNEL_ID)
             gang = role.name.split("(")[1].split(")")[0]
-            text = f"Congratulations to {member.mention} for joining the {gang} and claiming the {role.mention} role. {str(member)}'s current bytecoins are {bytecoins}."
+            text = f"Congratulations to {member.mention} for joining the {gang} and claiming the {role.mention} role. {member.name}'s current bytecoins are {bytecoins}."
             await channel.send(text)
         except Exception as e:
             print(e)
@@ -925,26 +925,46 @@ class BCS(commands.Cog):
                 continue
 
             role = [role for role in member.roles if role.id in ALLOWED_ROLES]
-            if len(role) == 0:
-                continue
-            name = str(member)
+            uni = role[0].name if len(role) > 0 else None
+            name = member.name
             cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
             vjudge_handle = vjudge_contestants.get(member.id, None)
+            handle = cf_common.user_db.get_handle(member.id, guild.id)
+            if not handle:
+                cf_rating = None
+            else:
+                user = cf_common.user_db.fetch_cf_user(handle)
+                cf_rating = user.rating
 
-            batch.append((member.id, name, cf_handle, vjudge_handle, role[0].name))
+            if not (uni or cf_handle or vjudge_handle):
+                continue
+
+            batch.append((member.id, name, cf_handle, vjudge_handle, uni, cf_rating))
 
         await league_db.add_contestants(batch)
         print("DONE")
 
     async def single_user_update(self, member: discord.Member):
-        role = [role for role in member.roles if role.id in ALLOWED_ROLES]
-        if len(role) == 0:
+        if member.bot:
             return
 
+        guild = self.bot.get_guild(GUILD_ID)
+        role = [role for role in member.roles if role.id in ALLOWED_ROLES]
+        uni = role[0].name if len(role) > 0 else None
+        name = member.name
         cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
         vjudge_handle = await vjudge_db.get_vjudge_handle_from_id(member.id)
+        handle = cf_common.user_db.get_handle(member.id, guild.id)
+        if not handle:
+            cf_rating = None
+        else:
+            user = cf_common.user_db.fetch_cf_user(handle)
+            cf_rating = user.rating
 
-        await league_db.add_contestant(member.id, str(member), cf_handle, vjudge_handle, role[0].name)
+        if not (uni or cf_handle or vjudge_handle):
+            return
+
+        await league_db.add_contestant(member.id, name, cf_handle, vjudge_handle, uni, cf_rating)
 
     @commands.group(brief="league commands", invoke_without_command=True)
     async def league(self, ctx):
@@ -1019,7 +1039,7 @@ class BCS(commands.Cog):
                 rating = user.rating
 
             rank = len(leaderboard_ranklist) + 1
-            leaderboard_ranklist.append((rank, str(member), uni, rating, points))
+            leaderboard_ranklist.append((rank, member.name, uni, rating, points))
 
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"

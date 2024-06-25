@@ -48,7 +48,7 @@ class LeagueDBConn:
         self.contest_cache = None
 
     @ensure_firestore_connection
-    async def add_contestant(self, contestant_id, name, cf_handle, vjudge_handle, university):
+    async def add_contestant(self, contestant_id, name, cf_handle, vjudge_handle, university, cf_rating):
         doc_ref = client.collection("league_contestants").document(str(contestant_id))
         await doc_ref.set(
             {
@@ -56,6 +56,7 @@ class LeagueDBConn:
                 "cf_handle": cf_handle,
                 "vjudge_handle": vjudge_handle,
                 "university": university,
+                "cf_rating": cf_rating
             }
         )
         if self.contestant_cache:
@@ -64,13 +65,14 @@ class LeagueDBConn:
                 "cf_handle": cf_handle,
                 "vjudge_handle": vjudge_handle,
                 "university": university,
+                "cf_rating": cf_rating
             }
 
     @ensure_firestore_connection
     async def add_contestants(self, contestants):
         batch = client.batch()
         # contestants -> name, cf_handle, vjudge_handle, university
-        for contestant_id, name, cf_handle, vjudge_handle, university in contestants:
+        for contestant_id, name, cf_handle, vjudge_handle, university, cf_rating in contestants:
             doc_ref = client.collection("league_contestants").document(
                 str(contestant_id)
             )
@@ -81,6 +83,7 @@ class LeagueDBConn:
                     "cf_handle": cf_handle,
                     "vjudge_handle": vjudge_handle,
                     "university": university,
+                    "cf_rating": cf_rating
                 },
             )
         await batch.commit()
