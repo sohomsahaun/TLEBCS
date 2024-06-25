@@ -122,6 +122,8 @@ def get_leaderboard_image(rankings):
     def draw_row(pos, username, uni, rating, color, y, bold=False):
         context.set_source_rgb(*[x / 255.0 for x in color])
 
+        if uni is None:
+            uni = "N/A"
         context.move_to(BORDER_MARGIN, y)
 
         def draw(text, width=-1):
@@ -999,7 +1001,7 @@ class BCS(commands.Cog):
         await ctx.send("New league started.")
 
         channel = self.bot.get_channel(LEAGUE_SEASON_CHANNEL_ID)
-        await channel.edit(name=f"BPL Season: {new_season - 2}")
+        await channel.edit(name=f"BPL Season: {new_season - 3}")
 
     @league.command(brief="Leaderboard for each season")
     async def leaderboard(self, ctx, season: int = None):
@@ -1048,7 +1050,7 @@ class BCS(commands.Cog):
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
         
-        embed = discord.Embed(title=f"Top 15 - BPL Season {season - 2}", description="Full Leaderboard: https://therealbcs.com/bpl?tab=leaderboard")
+        embed = discord.Embed(title=f"Top 15 - BPL Season {season - 3}", description="Full Leaderboard: https://therealbcs.com/bpl?tab=leaderboard")
         # embed.set_author(name=f"Full leaderboard: {leaderboard_url}", url=leaderboard_url)
         embed.set_image(url="attachment://leaderboard.png")
         embed.set_footer(text=f"BCS - Bangladesh Competitive Programming Society", icon_url="https://cdn.discordapp.com/icons/816054133999665272/14a75ae8ca8f1bcafe6d2f67479d2ad3.webp")
@@ -1083,7 +1085,7 @@ class BCS(commands.Cog):
         title = f"{member}\n"
         description = f"**Rank:** {rank}\n**Points:** {points}\n"
         embed = discord.Embed(title=title, description=description)
-        embed.set_footer(text=f"BPL Season {season - 2}")
+        embed.set_footer(text=f"BPL Season {season - 3}")
 
         await ctx.reply(embed=embed)
 
