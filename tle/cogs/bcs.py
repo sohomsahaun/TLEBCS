@@ -1129,7 +1129,7 @@ class BCS(commands.Cog):
             if any(x in contest_name.lower() for x in ["div. 3", "div. 4"]):
                 points = 0
             else:
-                points = int(math.ceil(1800.0 / (i + 5)))
+                points = int(math.ceil(1800.0 / (i + 6)))
 
             batch.append((user_id, id, rank[user_id], points))
 
