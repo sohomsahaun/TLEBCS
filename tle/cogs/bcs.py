@@ -387,8 +387,13 @@ class BCS(commands.Cog):
         participated = []
         id_to_handle = {}
         for coder in res["result"]["rows"]:
-            if coder["party"]["participantType"] != "CONTESTANT": continue
-            if coder["party"]["ghost"]: continue
+            if coder["party"]["participantType"] not in [
+                "CONTESTANT",
+                "OUT_OF_COMPETITION",
+            ]:
+                continue
+            if coder["party"]["ghost"]:
+                continue
             if coder["party"]["members"][0]["handle"] not in handle_to_id:
                 continue
             handle = coder["party"]["members"][0]["handle"]
@@ -398,6 +403,7 @@ class BCS(commands.Cog):
 
         await self.cf_update(participated, rank, contest_id, contest_name)
 
+        # TODO(@Sajid) remove OUT_OF_COMPETITION participants
         mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
 
         winners = (
@@ -476,8 +482,13 @@ class BCS(commands.Cog):
         participated = []
         id_to_handle = {}
         for coder in res["result"]["rows"]:
-            if coder["party"]["participantType"] != "CONTESTANT": continue
-            if coder["party"]["ghost"]: continue
+            if coder["party"]["participantType"] not in [
+                "CONTESTANT",
+                "OUT_OF_COMPETITION",
+            ]:
+                continue
+            if coder["party"]["ghost"]:
+                continue
             if coder["party"]["members"][0]["handle"] not in handle_to_id:
                 continue
             handle = coder["party"]["members"][0]["handle"]
@@ -694,7 +705,9 @@ class BCS(commands.Cog):
         for i, user in enumerate(result):
             user["rank"] = i + 1
 
-        id = await league_db.add_contest(contest_id, "VJudge", contest_name, contest_url)
+        id = await league_db.add_contest(
+            contest_id, "VJudge", contest_name, contest_url
+        )
 
         arank = 0
         batch = []
@@ -968,7 +981,9 @@ class BCS(commands.Cog):
         if not (uni or cf_handle or vjudge_handle):
             return
 
-        await league_db.add_contestant(member.id, name, cf_handle, vjudge_handle, uni, cf_rating)
+        await league_db.add_contestant(
+            member.id, name, cf_handle, vjudge_handle, uni, cf_rating
+        )
 
     @commands.group(brief="league commands", invoke_without_command=True)
     async def league(self, ctx):
@@ -1047,12 +1062,18 @@ class BCS(commands.Cog):
 
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
-        
-        embed = discord.Embed(title=f"Top 15 - BPL Season {season - 2}", description="Full Leaderboard: https://therealbcs.com/bpl?tab=leaderboard")
+
+        embed = discord.Embed(
+            title=f"Top 15 - BPL Season {season - 2}",
+            description="Full Leaderboard: https://therealbcs.com/bpl?tab=leaderboard",
+        )
         # embed.set_author(name=f"Full leaderboard: {leaderboard_url}", url=leaderboard_url)
         embed.set_image(url="attachment://leaderboard.png")
-        embed.set_footer(text=f"BCS - Bangladesh Competitive Programming Society", icon_url="https://cdn.discordapp.com/icons/816054133999665272/14a75ae8ca8f1bcafe6d2f67479d2ad3.webp")
-        
+        embed.set_footer(
+            text=f"BCS - Bangladesh Competitive Programming Society",
+            icon_url="https://cdn.discordapp.com/icons/816054133999665272/14a75ae8ca8f1bcafe6d2f67479d2ad3.webp",
+        )
+
         await ctx.send(file=discord_file, embed=embed)
 
     @league.command(brief="Show individual rank")
@@ -1091,7 +1112,9 @@ class BCS(commands.Cog):
         print("START CF UPDATE")
         # this id is the incremental id of the contest in the database
         contest_url = f"https://codeforces.com/contest/{contest_id}"
-        id = await league_db.add_contest(contest_id, "CodeForces", contest_name, contest_url)
+        id = await league_db.add_contest(
+            contest_id, "CodeForces", contest_name, contest_url
+        )
 
         ranklist = []
 
