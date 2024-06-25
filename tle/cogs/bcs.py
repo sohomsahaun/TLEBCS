@@ -373,7 +373,8 @@ class BCS(commands.Cog):
     async def contest_update(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
-        url = f"https://codeforces.com/api/contest.ratingChanges?contestId={contest_id}"
+        # unofficial participants
+        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true"
         res = requests.get(url).json()
 
         coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
@@ -385,12 +386,15 @@ class BCS(commands.Cog):
         rank = {}
         participated = []
         id_to_handle = {}
-        for coder in res["result"]:
-            if coder["handle"] not in handle_to_id:
+        for coder in res["result"]["rows"]:
+            if coder["party"]["participantType"] != "CONTESTANT": continue
+            if coder["party"]["ghost"]: continue
+            if coder["party"]["handle"] not in handle_to_id:
                 continue
-            participated.append(handle_to_id[coder["handle"]])
+            handle = coder["party"]["members"][0]["handle"]
+            participated.append(handle_to_id[handle])
             rank[participated[-1]] = coder["rank"]
-            id_to_handle[participated[-1]] = coder["handle"]
+            id_to_handle[participated[-1]] = handle
 
         await self.cf_update(participated, rank, contest_id, contest_name)
 
@@ -459,7 +463,7 @@ class BCS(commands.Cog):
     async def contest_update2(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
-        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}"
+        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true"
         res = requests.get(url).json()
 
         coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
@@ -471,14 +475,14 @@ class BCS(commands.Cog):
         rank = {}
         participated = []
         id_to_handle = {}
-        for row in res["result"]["rows"]:
-            handle = row["party"]["members"][0]["handle"]
-            if handle not in handle_to_id:
+        for coder in res["result"]["rows"]:
+            if coder["party"]["participantType"] != "CONTESTANT": continue
+            if coder["party"]["ghost"]: continue
+            if coder["party"]["handle"] not in handle_to_id:
                 continue
-            if row["party"]["participantType"] == "VIRTUAL":
-                continue
+            handle = coder["party"]["members"][0]["handle"]
             participated.append(handle_to_id[handle])
-            rank[participated[-1]] = row["rank"]
+            rank[participated[-1]] = coder["rank"]
             id_to_handle[participated[-1]] = handle
 
         handles = [id_to_handle[x] for x in participated]
