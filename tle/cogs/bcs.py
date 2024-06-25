@@ -430,8 +430,8 @@ class BCS(commands.Cog):
             member = mod_channel.guild.get_member(participated[i])
             if member is None:
                 continue
-            if not any(role.id in ALLOWED_ROLES for role in member.roles):
-                continue
+            # if not any(role.id in ALLOWED_ROLES for role in member.roles):
+            #     continue
 
             now_points = mp[participated[i]] if participated[i] in mp else 0
             now = f"{count+1}. {id_to_handle[participated[i]]} ({rank[participated[i]]}) - {member.mention}"
@@ -1095,8 +1095,6 @@ class BCS(commands.Cog):
         for user_id in participated:
             member = guild.get_member(int(user_id))
             if member is None:
-                continue
-            if not any(role.id in ALLOWED_ROLES for role in member.roles):
                 continue
             ranklist.append(user_id)
 
