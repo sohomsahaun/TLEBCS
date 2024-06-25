@@ -478,7 +478,7 @@ class BCS(commands.Cog):
         for coder in res["result"]["rows"]:
             if coder["party"]["participantType"] != "CONTESTANT": continue
             if coder["party"]["ghost"]: continue
-            if coder["party"]["handle"] not in handle_to_id:
+            if coder["party"]["members"][0]["handle"] not in handle_to_id:
                 continue
             handle = coder["party"]["members"][0]["handle"]
             participated.append(handle_to_id[handle])
