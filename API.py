@@ -72,7 +72,7 @@ async def user_league_data(user_id: int, season: int, league_type: str):
 async def user_league_rank(user_id: int, season: int, league_type: str):
     results = await league_db.get_season_results(season, league_type)
     rank = None
-    for i, (contestant_id, _) in enumerate(results):
+    for i, (contestant_id, _, _) in enumerate(results):
         if contestant_id == user_id:
             rank = i + 1
             break
@@ -101,32 +101,20 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
     results = await league_db.get_season_results(season, "BPL")
     contestants = await league_db.get_contestants()
 
-    # add contestants to results who have 0 points
+    ranked_contestants = [contestant_id for contestant_id, _, _ in results]
     for contestant_id in contestants.keys():
-        if contestant_id not in dict(results):
+        if contestant_id not in ranked_contestants:
             results.append((contestant_id, 0))
 
-    # keep only contestants having contestant_id in contestants
-    results = [
-        (contestant_id, points)
-        for contestant_id, points in results
-        # if contestant_id in contestants
-    ]
-
     paginated_results = results[(page - 1) * size : page * size]
-    last_points = -1
 
     jsonData = []
-    for i, (contestant_id, contestant_points) in enumerate(paginated_results):
+    for i, (contestant_id, contestant_points, rank) in enumerate(paginated_results):
         name = contestants[contestant_id].get("name", "Unknown")
         cf_handle = contestants[contestant_id].get("cf_handle", None)
         vjudge_handle = contestants[contestant_id].get("vjudge_handle", None)
         university = contestants[contestant_id].get("university", None)
         cf_rating = contestants[contestant_id].get("cf_rating", None)
-
-        if contestant_points != last_points:
-            rank = (page - 1) * size + i + 1
-            last_points = contestant_points
 
         member_entry = {
             "name": name,

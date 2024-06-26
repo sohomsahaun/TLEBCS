@@ -279,8 +279,18 @@ class LeagueDBConn:
 
             results[contestant_id] = results.get(contestant_id, 0) + point
 
-        results = [(contestant_id, points) for contestant_id, points in results.items()]
+        league_contestants = await self.get_league_contestants()
+        results = [(contestant_id, points) for contestant_id, points in results.items() if contestant_id in league_contestants and league_contestants[contestant_id].get("name", None) not in ["", "N/A", None]]
         results.sort(key=lambda x: x[1], reverse=True)
+        # assign rank enumerating from 1
+        # if two players have the same points, they will have the same rank
+        last_points = -1
+        last_rank = 0
+        for i, (contestant_id, points) in enumerate(results):
+            if points != last_points:
+                last_rank = i + 1
+                last_points = points
+            results[i] = (contestant_id, points, last_rank)
 
         self.leaderboard_cache[(season, league_type)] = results
         return results

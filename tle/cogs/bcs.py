@@ -1042,13 +1042,9 @@ class BCS(commands.Cog):
         # generate the leaderboard
         results = await league_db.get_season_results(season, "BPL")
         contestants = await league_db.get_league_contestants()
-        # contestant_id, SUM(point) tuples
-        # sort by points
 
         # get the ranklist
-        ranklist = []
-        for i, (contestant_id, points) in enumerate(results):
-            ranklist.append((contestant_id, points, i + 1))
+        ranklist = results
 
         # get the role of each contestant
         rolelist = []
@@ -1056,25 +1052,17 @@ class BCS(commands.Cog):
         guild = self.bot.get_guild(GUILD_ID)
 
         leaderboard_ranklist = []
-        for contestant_id, points, _ in ranklist:
-            member = guild.get_member(contestant_id)
-            if contestant_id not in contestants:
-                print("missing:", contestant_id, member)
-                continue
+        for contestant_id, points, rank in ranklist:
+            # if contestant_id not in contestants:
+            #     print("missing:", contestant_id, member)
+            #     continue  
+            #  NOT NEEDED, TO BE REMOVED
+            name = contestants[contestant_id]["name"]
             uni = contestants[contestant_id]["university"]
 
-            if member is None:
-                continue
+            rating = contestants[contestant_id]["cf_rating"]
 
-            handle = cf_common.user_db.get_handle(member.id, guild.id)
-            if not handle:
-                rating = None
-            else:
-                user = cf_common.user_db.fetch_cf_user(handle)
-                rating = user.rating
-
-            rank = len(leaderboard_ranklist) + 1
-            leaderboard_ranklist.append((rank, member.name, uni, rating, points))
+            leaderboard_ranklist.append((rank, name, uni, rating, points))
 
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
@@ -1103,19 +1091,18 @@ class BCS(commands.Cog):
 
         season = (await league_db.get_current_season("BPL"))["season"]
         results = await league_db.get_season_results(season, "BPL")
-        results.sort(key=lambda x: x[1], reverse=True)
 
         rank = 0
         points = -1
-        for contestant_id, contestant_points in results:
-            rank += 1
+        for contestant_id, contestant_points, contestant_rank in results:
             if contestant_id == member.id:
+                rank = contestant_rank
                 points = contestant_points
                 break
 
         if points == -1:
             points = 0
-            rank += 1
+            rank = len(results) + 1
 
         title = f"{member}\n"
         description = f"**Rank:** {rank}\n**Points:** {points}\n"
