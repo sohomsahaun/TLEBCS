@@ -1096,9 +1096,8 @@ class BCS(commands.Cog):
         if member == None:
             member = ctx.author
 
-        # print rank and points for the user
-        role = [role.id for role in member.roles if role.name in ALLOWED_ROLES]
-        if len(role) != 1:
+        contestant = await league_db.get_contestant(member.id)
+        if contestant is None:
             await ctx.send("You are not a contestant.")
             return
 

@@ -111,7 +111,6 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
         (contestant_id, points)
         for contestant_id, points in results
         if contestant_id in contestants
-        and contestants[contestant_id].get("name") is not None
     ]
 
     paginated_results = results[(page - 1) * size : page * size]
