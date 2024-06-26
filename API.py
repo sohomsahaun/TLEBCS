@@ -101,7 +101,21 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
     results = await league_db.get_season_results(season, "BPL")
     contestants = await league_db.get_contestants()
 
+    # add contestants to results who have 0 points
+    for contestant_id in contestants.keys():
+        if contestant_id not in dict(results):
+            results.append((contestant_id, 0))
+
+    # keep only contestants having contestant_id in contestants
+    results = [
+        (contestant_id, points)
+        for contestant_id, points in results
+        if contestant_id in contestants
+        and contestants[contestant_id].get("name") is not None
+    ]
+
     paginated_results = results[(page - 1) * size : page * size]
+    last_points = -1
 
     jsonData = []
     for i, (contestant_id, contestant_points) in enumerate(paginated_results):
@@ -111,10 +125,14 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
         university = contestants[contestant_id].get("university", None)
         cf_rating = contestants[contestant_id].get("cf_rating", None)
 
+        if contestant_points != last_points:
+            rank = (page - 1) * size + i + 1
+            last_points = contestant_points
+
         member_entry = {
             "name": name,
             "user_id": str(contestant_id),
-            "rank": (page - 1) * size + i + 1,
+            "rank": rank,
             "points": contestant_points,
             "cf_handle": cf_handle,
             "vjudge_handle": vjudge_handle,
@@ -168,7 +186,7 @@ async def get_user_metadata(user_id: int):
         "cf_handle": cf_handle,
         "vjudge_handle": vjudge_handle,
         "university": university,
-        "cf_rating": cf_rating
+        "cf_rating": cf_rating,
     }
 
 
