@@ -126,3 +126,4 @@ migrate.py
 migrate2.py
 therealbcs-firebase.json
 run2.sh
+delete_contestants.py
