@@ -110,7 +110,7 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
     results = [
         (contestant_id, points)
         for contestant_id, points in results
-        if contestant_id in contestants
+        # if contestant_id in contestants
     ]
 
     paginated_results = results[(page - 1) * size : page * size]
