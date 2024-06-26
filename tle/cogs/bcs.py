@@ -387,25 +387,30 @@ class BCS(commands.Cog):
 
         rank = {}
         participated = []
+        grifters = []
         id_to_handle = {}
+        rankcount = 0
         for coder in res["result"]["rows"]:
             if coder["party"]["participantType"] not in [
                 "CONTESTANT",
-                "OUT_OF_COMPETITION",
+                "OUT_OF_COMPETITION"
             ]:
                 continue
             if coder["party"]["ghost"]:
                 continue
             if coder["party"]["members"][0]["handle"] not in handle_to_id:
                 continue
+            rankcount += 1
             handle = coder["party"]["members"][0]["handle"]
             participated.append(handle_to_id[handle])
-            rank[participated[-1]] = coder["rank"]
+            rank[participated[-1]] = rankcount
             id_to_handle[participated[-1]] = handle
+            if coder["party"]["participantType"]  == "CONTENSTANT":
+                grifters.append(handle_to_id[handle])
 
         await self.cf_update(participated, rank, contest_id, contest_name)
 
-        # TODO(@Sajid) remove OUT_OF_COMPETITION participants
+        participated = grifters
         mod_channel = self.bot.get_channel(MOD_CHANNEL_ID)
 
         winners = (
@@ -943,7 +948,7 @@ class BCS(commands.Cog):
             if member.bot:
                 continue
 
-            role = [role for role in member.roles if role.id in ALLOWED_ROLES]
+            role = [role for role in member.roles if role.name in ALLOWED_ROLES]
             uni = role[0].name if len(role) > 0 else None
             name = member.name
             cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
@@ -958,6 +963,10 @@ class BCS(commands.Cog):
             if not (uni or cf_handle or vjudge_handle):
                 continue
 
+            if not cf_handle: cf_handle = "N/A"
+            if not vjudge_handle: vjudge_handle = "N/A"
+            if not uni: uni = "N/A"
+            if not cf_rating: cf_rating = "N/A"
             batch.append((member.id, name, cf_handle, vjudge_handle, uni, cf_rating))
 
         await league_db.add_contestants(batch)
@@ -968,7 +977,7 @@ class BCS(commands.Cog):
             return
 
         guild = self.bot.get_guild(GUILD_ID)
-        role = [role for role in member.roles if role.id in ALLOWED_ROLES]
+        role = [role for role in member.roles if role.name in ALLOWED_ROLES]
         uni = role[0].name if len(role) > 0 else None
         name = member.name
         cf_handle = cf_common.user_db.get_handle(member.id, GUILD_ID)
@@ -982,6 +991,11 @@ class BCS(commands.Cog):
 
         if not (uni or cf_handle or vjudge_handle):
             return
+        
+        if not cf_handle: cf_handle = "N/A"
+        if not vjudge_handle: vjudge_handle = "N/A"
+        if not uni: uni = "N/A"
+        if not cf_rating: cf_rating = "N/A"
 
         await league_db.add_contestant(
             member.id, name, cf_handle, vjudge_handle, uni, cf_rating
@@ -1083,7 +1097,7 @@ class BCS(commands.Cog):
             member = ctx.author
 
         # print rank and points for the user
-        role = [role.id for role in member.roles if role.id in ALLOWED_ROLES]
+        role = [role.id for role in member.roles if role.name in ALLOWED_ROLES]
         if len(role) != 1:
             await ctx.send("You are not a contestant.")
             return
@@ -1093,12 +1107,16 @@ class BCS(commands.Cog):
         results.sort(key=lambda x: x[1], reverse=True)
 
         rank = 0
-        points = 0
+        points = -1
         for contestant_id, contestant_points in results:
             rank += 1
             if contestant_id == member.id:
                 points = contestant_points
                 break
+
+        if points == -1:
+            points = 0
+            rank += 1
 
         title = f"{member}\n"
         description = f"**Rank:** {rank}\n**Points:** {points}\n"

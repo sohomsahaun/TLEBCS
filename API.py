@@ -105,18 +105,11 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
 
     jsonData = []
     for i, (contestant_id, contestant_points) in enumerate(paginated_results):
-        if contestant_id not in contestants:
-            name = "Unknown"
-            cf_handle = None
-            vjudge_handle = None
-            university = None
-            cf_rating = None
-        else:
-            name = contestants[contestant_id].get("name", "Unknown")
-            cf_handle = contestants[contestant_id].get("cf_handle", None)
-            vjudge_handle = contestants[contestant_id].get("vjudge_handle", None)
-            university = contestants[contestant_id].get("university", None)
-            cf_rating = contestants[contestant_id].get("cf_rating", None)
+        name = contestants[contestant_id].get("name", "Unknown")
+        cf_handle = contestants[contestant_id].get("cf_handle", None)
+        vjudge_handle = contestants[contestant_id].get("vjudge_handle", None)
+        university = contestants[contestant_id].get("university", None)
+        cf_rating = contestants[contestant_id].get("cf_rating", None)
 
         member_entry = {
             "name": name,
