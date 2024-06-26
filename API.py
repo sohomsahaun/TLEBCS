@@ -104,7 +104,7 @@ async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
     ranked_contestants = [contestant_id for contestant_id, _, _ in results]
     for contestant_id in contestants.keys():
         if contestant_id not in ranked_contestants:
-            results.append((contestant_id, 0))
+            results.append((contestant_id, 0, len(ranked_contestants) + 1))
 
     paginated_results = results[(page - 1) * size : page * size]
 
