@@ -291,8 +291,6 @@ class LeagueDBConn:
                 last_rank = i + 1
                 last_points = points
             results[i] = (contestant_id, points, last_rank)
-        print("HERE")
-        print(results[:10])
 
         self.leaderboard_cache[(season, league_type)] = results
         return results

@@ -98,7 +98,7 @@ async def university():
 
 @app.get("/leaderboard")
 async def leaderboard(season: int, page: int = 1, size: Optional[int] = 20):
-    results = await league_db.get_season_results(season, "BPL")
+    results = (await league_db.get_season_results(season, "BPL")).copy()
     contestants = await league_db.get_contestants()
 
     ranked_contestants = [contestant_id for contestant_id, _, _ in results]
