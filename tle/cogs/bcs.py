@@ -398,9 +398,9 @@ class BCS(commands.Cog):
                 continue
             if coder["party"]["ghost"]:
                 continue
+            rankcount += 1
             if coder["party"]["members"][0]["handle"] not in handle_to_id:
                 continue
-            rankcount += 1
             handle = coder["party"]["members"][0]["handle"]
             participated.append(handle_to_id[handle])
             rank[participated[-1]] = rankcount
@@ -476,6 +476,7 @@ class BCS(commands.Cog):
     async def contest_update2(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
+        # unofficial participants
         url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true"
         res = requests.get(url).json()
 
@@ -487,23 +488,25 @@ class BCS(commands.Cog):
 
         rank = {}
         participated = []
+        grifters = []
         id_to_handle = {}
+        rankcount = 0
         for coder in res["result"]["rows"]:
             if coder["party"]["participantType"] not in [
                 "CONTESTANT",
-                "OUT_OF_COMPETITION",
+                "OUT_OF_COMPETITION"
             ]:
                 continue
             if coder["party"]["ghost"]:
                 continue
+            rankcount += 1
             if coder["party"]["members"][0]["handle"] not in handle_to_id:
                 continue
             handle = coder["party"]["members"][0]["handle"]
             participated.append(handle_to_id[handle])
-            rank[participated[-1]] = coder["rank"]
+            rank[participated[-1]] = rankcount
             id_to_handle[participated[-1]] = handle
 
-        handles = [id_to_handle[x] for x in participated]
         await self.cf_update(participated, rank, contest_id, contest_name)
 
     async def _get_user_bytecoins(self, member: discord.Member):
