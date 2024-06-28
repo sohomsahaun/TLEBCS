@@ -405,7 +405,7 @@ class BCS(commands.Cog):
             participated.append(handle_to_id[handle])
             rank[participated[-1]] = rankcount
             id_to_handle[participated[-1]] = handle
-            if coder["party"]["participantType"]  == "CONTENSTANT":
+            if coder["party"]["participantType"]  == "CONTESTANT":
                 grifters.append(handle_to_id[handle])
 
         await self.cf_update(participated, rank, contest_id, contest_name)
