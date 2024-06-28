@@ -11,3 +11,4 @@ from .bcs_db_conn import XPDbConn, LeagueDBConn, VjudgeDbConn
 xp_db = XPDbConn()
 vjudge_db = VjudgeDbConn()
 league_db = LeagueDBConn()
+league_db.dbfor = "BOT"

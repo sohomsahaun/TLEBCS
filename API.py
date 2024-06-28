@@ -27,6 +27,7 @@ app.add_middleware(
 
 # Placeholder for relevant variables
 league_db = bcs_db_conn.LeagueDBConn()
+league_db.dbfor = "API"
 cf_db = bcs_db_conn.CFDBConn()
 # Placeholder for database functions
 
