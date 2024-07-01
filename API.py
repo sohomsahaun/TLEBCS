@@ -29,6 +29,7 @@ app.add_middleware(
 league_db = bcs_db_conn.LeagueDBConn()
 league_db.dbfor = "API"
 cf_db = bcs_db_conn.CFDBConn()
+cheaters_db = bcs_db_conn.CheatersDBConn()
 # Placeholder for database functions
 
 
@@ -295,6 +296,30 @@ async def get_cf_contest_standings(
     except Exception as e:
         print("Error fetching cf contest standings", e)
         return []
+
+
+@app.get("/cheaters")
+async def get_cheaters():
+    cheaters = await cheaters_db.get_all_cheaters()
+    return cheaters
+
+
+@app.post("/add_cheater")
+async def add_cheater(
+    password: str,
+    name: str,
+    university: str,
+    cf_id: str,
+    contest_title: str,
+    contest_link: str,
+    reason: str,
+):
+    if password != "bruh":
+        return {"details": "invalid password"}
+    await cheaters_db.add_cheater(
+        name, university, cf_id, contest_title, contest_link, reason
+    )
+    return {"details": "added"}
 
 
 # Start the FastAPI server
