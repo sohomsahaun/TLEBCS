@@ -545,6 +545,24 @@ class CheatersDBConn:
         cheaters = await cheaters_ref.get()
         return [cheater.to_dict() for cheater in cheaters]
 
+    @ensure_firestore_connection
+    async def get_cheating_history(self, cf_id):
+        cheaters_ref = client.collection("cheaters")
+        query = cheaters_ref.where("cf_id", "==", cf_id)
+        cheaters = await query.get()
+        return [cheater.to_dict() for cheater in cheaters]
+
+    @ensure_firestore_connection
+    async def apologize(self, cf_id):
+        cheaters_ref = client.collection("cheaters")
+        query = cheaters_ref.where("cf_id", "==", cf_id)
+        cheaters = await query.get()
+        # add has_apologized field to true for all reports
+        batch = client.batch()
+        for cheater in cheaters:
+            batch.update(cheater.reference, {"has_apologized": True})
+        await batch.commit()
+
 
 print(__name__)
 
