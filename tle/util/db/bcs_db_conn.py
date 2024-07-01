@@ -522,9 +522,6 @@ class CFDBConn:
 
 
 class CheatersDBConn:
-    def __init__(self):
-        self.cheaters_cache = None
-
     @ensure_firestore_connection
     async def add_cheater(
         self, name, university, cf_id, contest_title, contest_link, reason
@@ -541,17 +538,12 @@ class CheatersDBConn:
                 "timestamp": int(time.time()),
             }
         )
-        self.cheaters_cache = None
 
     @ensure_firestore_connection
     async def get_all_cheaters(self):
-        if self.cheaters_cache:
-            print("Using cache for cheaters")
-            return self.cheaters_cache
         cheaters_ref = client.collection("cheaters")
         cheaters = await cheaters_ref.get()
-        self.cheaters_cache = [cheater.to_dict() for cheater in cheaters]
-        return self.cheaters_cache
+        return [cheater.to_dict() for cheater in cheaters]
 
 
 print(__name__)
