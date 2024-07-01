@@ -538,6 +538,7 @@ class CheatersDBConn:
                 "contest_title": contest_title,
                 "contest_link": contest_link,
                 "reason": reason,
+                "timestamp": int(time.time()),
             }
         )
         self.cheaters_cache = None
