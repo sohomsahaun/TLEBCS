@@ -301,6 +301,8 @@ async def get_cf_contest_standings(
 @app.get("/cheaters")
 async def get_cheaters():
     cheaters = await cheaters_db.get_all_cheaters()
+    # filter the ones who don't have has_apologized field
+    cheaters = [cheater for cheater in cheaters if not cheater.get("has_apologized")]
     return cheaters
 
 
