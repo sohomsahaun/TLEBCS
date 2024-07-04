@@ -122,8 +122,6 @@ emne.py
 emne.txt
 backup/
 commands
-migrate.py
-migrate2.py
 therealbcs-firebase.json
 run2.sh
-delete_contestants.py
+DB-update/
