@@ -36,16 +36,19 @@ async def vjudge_scraper(contest_id: int, penalty_const: int = 5):
             
             total_penalty = 0
             
+            subcnt = 0
             for (id, verdict, time, *_) in sub_mp[user_id]:
                 if id in solved: continue
                 if length < time: continue
                 
+                subcnt += 1
                 if verdict == 0:
                     penalties[id] += penalty_const
                 elif verdict == 1:
                     solved.add(id)
                     total_penalty += time + penalties[id] * 60
             
+            if subcnt == 0: continue
             score = 0
             for id in solved:
                 score += points[id]
