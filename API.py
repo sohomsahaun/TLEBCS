@@ -29,6 +29,7 @@ app.add_middleware(
 league_db = bcs_db_conn.LeagueDBConn()
 league_db.dbfor = "API"
 cf_db = bcs_db_conn.CFDBConn()
+cheaters_db = bcs_db_conn.CheatersDBConn()
 # Placeholder for database functions
 
 
@@ -295,6 +296,47 @@ async def get_cf_contest_standings(
     except Exception as e:
         print("Error fetching cf contest standings", e)
         return []
+
+
+@app.get("/cheaters")
+async def get_cheaters():
+    cheaters = await cheaters_db.get_all_cheaters()
+    # filter the ones who don't have has_apologized field
+    cheaters = [cheater for cheater in cheaters if not cheater.get("has_apologized")]
+    return cheaters
+
+
+@app.post("/add_cheater")
+async def add_cheater(
+    password: str,
+    name: str,
+    university: str,
+    cf_id: str,
+    contest_title: str,
+    contest_link: str,
+    reason: str,
+):
+    if password != "bruh71":
+        return {"details": "invalid password"}
+    await cheaters_db.add_cheater(
+        name, university, cf_id, contest_title, contest_link, reason
+    )
+    return {"details": "added"}
+
+
+@app.post("/apologize")
+async def apologize(password: str, cf_id: str):
+    if password != "bruh71":
+        return {"details": "invalid password"}
+    history = await cheaters_db.get_cheating_history(cf_id)
+    if not history or len(history) == 0:
+        return {"details": "no history found"}
+    if len(history) > 1:
+        return {"details": "the user has already apologized once and cheated again"}
+    if history[0].get("has_apologized"):
+        return {"details": "already apologized"}
+    await cheaters_db.apologize(cf_id)
+    return {"details": "apologized"}
 
 
 # Start the FastAPI server

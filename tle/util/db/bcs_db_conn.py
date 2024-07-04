@@ -60,7 +60,9 @@ class LeagueDBConn:
             await api_cache_ref.document(key).update({"cached": False})
 
     @ensure_firestore_connection
-    async def add_contestant(self, contestant_id, name, cf_handle, vjudge_handle, university, cf_rating):
+    async def add_contestant(
+        self, contestant_id, name, cf_handle, vjudge_handle, university, cf_rating
+    ):
         doc_ref = client.collection("league_contestants").document(str(contestant_id))
         await doc_ref.set(
             {
@@ -68,7 +70,7 @@ class LeagueDBConn:
                 "cf_handle": cf_handle,
                 "vjudge_handle": vjudge_handle,
                 "university": university,
-                "cf_rating": cf_rating
+                "cf_rating": cf_rating,
             }
         )
         self.contestant_cache = None
@@ -78,7 +80,14 @@ class LeagueDBConn:
     async def add_contestants(self, contestants):
         batch = client.batch()
         # contestants -> name, cf_handle, vjudge_handle, university
-        for contestant_id, name, cf_handle, vjudge_handle, university, cf_rating in contestants:
+        for (
+            contestant_id,
+            name,
+            cf_handle,
+            vjudge_handle,
+            university,
+            cf_rating,
+        ) in contestants:
             doc_ref = client.collection("league_contestants").document(
                 str(contestant_id)
             )
@@ -89,7 +98,7 @@ class LeagueDBConn:
                     "cf_handle": cf_handle,
                     "vjudge_handle": vjudge_handle,
                     "university": university,
-                    "cf_rating": cf_rating
+                    "cf_rating": cf_rating,
                 },
             )
         await batch.commit()
@@ -98,10 +107,16 @@ class LeagueDBConn:
 
     @ensure_firestore_connection
     async def get_contestant(self, contestant_id):
-        if self.dbfor == "BOT": cache_ref = client.collection("bot_cache")
-        else: cache_ref = client.collection("api_cache")
+        if self.dbfor == "BOT":
+            cache_ref = client.collection("bot_cache")
+        else:
+            cache_ref = client.collection("api_cache")
         cache_doc = await cache_ref.document("contestants").get()
-        if cache_doc.exists and cache_doc.to_dict().get("cached", False) and self.contestant_cache:
+        if (
+            cache_doc.exists
+            and cache_doc.to_dict().get("cached", False)
+            and self.contestant_cache
+        ):
             print("Using cache for contestant")
             print(cache_doc.to_dict())
             if contestant_id not in self.contestant_cache:
@@ -115,11 +130,17 @@ class LeagueDBConn:
 
     @ensure_firestore_connection
     async def get_contestants(self):
-        if self.dbfor == "BOT": cache_ref = client.collection("bot_cache")
-        else: cache_ref = client.collection("api_cache")
+        if self.dbfor == "BOT":
+            cache_ref = client.collection("bot_cache")
+        else:
+            cache_ref = client.collection("api_cache")
         cache_doc = await cache_ref.document("contestants").get()
-        
-        if cache_doc.exists and cache_doc.to_dict().get("cached", False) and self.contestant_cache:
+
+        if (
+            cache_doc.exists
+            and cache_doc.to_dict().get("cached", False)
+            and self.contestant_cache
+        ):
             print("Using cache for contestants")
             return self.contestant_cache
         contestants_ref = client.collection("league_contestants")
@@ -129,7 +150,8 @@ class LeagueDBConn:
         }
         if cache_doc.exists:
             await cache_ref.document("contestants").update({"cached": True})
-        else: await cache_ref.document("contestants").set({"cached": True})
+        else:
+            await cache_ref.document("contestants").set({"cached": True})
         return self.contestant_cache
 
     @ensure_firestore_connection
@@ -223,7 +245,7 @@ class LeagueDBConn:
 
         self.contest_cache = None
         await self.set_cache_false("contests")
-        
+
         return contest_id
 
     # @ensure_firestore_connection
@@ -268,13 +290,17 @@ class LeagueDBConn:
 
     @ensure_firestore_connection
     async def get_season_results(self, season: int, league_type: str):
-        if self.dbfor == "BOT": 
+        if self.dbfor == "BOT":
             cache_ref = client.collection("bot_cache")
         else:
             cache_ref = client.collection("api_cache")
         league_key = f"{league_type}S{season:02}"
         cache_doc = await cache_ref.document(league_key).get()
-        if cache_doc.exists and cache_doc.to_dict().get("cached", False) and (season, league_type) in self.leaderboard_cache:
+        if (
+            cache_doc.exists
+            and cache_doc.to_dict().get("cached", False)
+            and (season, league_type) in self.leaderboard_cache
+        ):
             print("Using cache for leaderboard")
             return self.leaderboard_cache[(season, league_type)]
 
@@ -315,7 +341,13 @@ class LeagueDBConn:
             results[contestant_id] = results.get(contestant_id, 0) + point
 
         league_contestants = await self.get_league_contestants()
-        results = [(contestant_id, points) for contestant_id, points in results.items() if contestant_id in league_contestants and league_contestants[contestant_id].get("name", None) not in ["", "N/A", None]]
+        results = [
+            (contestant_id, points)
+            for contestant_id, points in results.items()
+            if contestant_id in league_contestants
+            and league_contestants[contestant_id].get("name", None)
+            not in ["", "N/A", None]
+        ]
         results.sort(key=lambda x: x[1], reverse=True)
         # assign rank enumerating from 1
         # if two players have the same points, they will have the same rank
@@ -327,13 +359,13 @@ class LeagueDBConn:
                 last_points = points
             results[i] = (contestant_id, points, last_rank)
 
-
         # cache the leaderboard
         self.leaderboard_cache[(season, league_type)] = results
-        if cache_doc.exists: 
+        if cache_doc.exists:
             await cache_ref.document(league_key).update({"cached": True})
-        else: await cache_ref.document(league_key).set({"cached": True})
-        
+        else:
+            await cache_ref.document(league_key).set({"cached": True})
+
         return results
 
     @ensure_firestore_connection
@@ -384,21 +416,26 @@ class LeagueDBConn:
 
     @ensure_firestore_connection
     async def get_contests(self):
-        if self.dbfor == "BOT": cache_ref = client.collection("bot_cache")
-        else: cache_ref = client.collection("api_cache")
+        if self.dbfor == "BOT":
+            cache_ref = client.collection("bot_cache")
+        else:
+            cache_ref = client.collection("api_cache")
         cache_doc = await cache_ref.document("contests").get()
-        if cache_doc.exists and cache_doc.to_dict().get("cached", False) and self.contest_cache:
+        if (
+            cache_doc.exists
+            and cache_doc.to_dict().get("cached", False)
+            and self.contest_cache
+        ):
             print("Using cache for contests")
             return self.contest_cache
         contests_ref = client.collection("contests")
         contests = await contests_ref.get()
-        contests = {
-            int(contest.id): contest.to_dict() for contest in contests
-        }
+        contests = {int(contest.id): contest.to_dict() for contest in contests}
         self.contest_cache = contests
         if cache_doc.exists:
             await cache_ref.document("contests").update({"cached": True})
-        else: await cache_ref.document("contests").set({"cached": True})
+        else:
+            await cache_ref.document("contests").set({"cached": True})
         return contests
 
 
@@ -483,7 +520,52 @@ class CFDBConn:
         await doc_ref.set(standings)
         self.contest_standings_cache[contestId] = standings
 
+
+class CheatersDBConn:
+    @ensure_firestore_connection
+    async def add_cheater(
+        self, name, university, cf_id, contest_title, contest_link, reason
+    ):
+        doc_ref = client.collection("cheaters").document()
+        await doc_ref.set(
+            {
+                "cf_id": cf_id,
+                "name": name,
+                "university": university,
+                "contest_title": contest_title,
+                "contest_link": contest_link,
+                "reason": reason,
+                "timestamp": int(time.time()),
+            }
+        )
+
+    @ensure_firestore_connection
+    async def get_all_cheaters(self):
+        cheaters_ref = client.collection("cheaters")
+        cheaters = await cheaters_ref.get()
+        return [cheater.to_dict() for cheater in cheaters]
+
+    @ensure_firestore_connection
+    async def get_cheating_history(self, cf_id):
+        cheaters_ref = client.collection("cheaters")
+        query = cheaters_ref.where("cf_id", "==", cf_id)
+        cheaters = await query.get()
+        return [cheater.to_dict() for cheater in cheaters]
+
+    @ensure_firestore_connection
+    async def apologize(self, cf_id):
+        cheaters_ref = client.collection("cheaters")
+        query = cheaters_ref.where("cf_id", "==", cf_id)
+        cheaters = await query.get()
+        # add has_apologized field to true for all reports
+        batch = client.batch()
+        for cheater in cheaters:
+            batch.update(cheater.reference, {"has_apologized": True})
+        await batch.commit()
+
+
 print(__name__)
+
 
 async def main():
     print("Firestore connection established.")
