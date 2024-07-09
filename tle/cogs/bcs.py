@@ -695,7 +695,7 @@ class BCS(commands.Cog):
         if member3 != None:
             await self._gift(ctx.channel, member3, 15)
 
-    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR)
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, 'Contest Manager')
     @bcs.command(brief="add vjudge ssc ranklist to league")
     async def update_ssc_result(self, ctx, contest_id: int, *, exclude: str = ""):
         if ctx.guild.id != GUILD_ID:
