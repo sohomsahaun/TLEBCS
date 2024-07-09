@@ -711,7 +711,17 @@ class BCS(commands.Cog):
             )
             return
 
-        result = [result[x] for x in result if result[x]["username"] not in excluded]
+        excluded = [x for x in excluded if x != ""]
+        result, title = await vjudge_scraper(contest_id)
+        good_participants = []
+        excluded_count = 0
+        for user in result:
+            if result[user]["username"] in excluded:
+                excluded_count += 1
+            else:
+                good_participants.append(result[user])
+
+        result = good_participants
         for i, user in enumerate(result):
             user["rank"] = i + 1
 
@@ -735,7 +745,7 @@ class BCS(commands.Cog):
 
         title = f"UPDATED - SSC - {contest_id}"
         description = f"**Total valid participants:** {len(result)}\n"
-        description += f"**Total excluded participants:** {len(excluded)}\n"
+        description += f"**Total excluded participants:** {excluded_count}\n"
         description += f"**Updated for:** {arank} participants\n"
 
         await ctx.send(

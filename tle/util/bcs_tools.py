@@ -74,9 +74,8 @@ if __name__ == '__main__':
     import time
 
     start = time.time()
-    result, title = asyncio.run(vjudge_scraper(637048))
+    result, title = asyncio.run(vjudge_scraper(638763))
     # pretty print result
     print(title)
     print(json.dumps(result, indent=4))
     print(time.time() - start)
-    # vjudge_html(637048)
