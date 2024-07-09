@@ -1142,12 +1142,18 @@ class BCS(commands.Cog):
             ranklist.append(user_id)
 
         batch = []
-        for i, user_id in enumerate(ranklist):
-            if any(x in contest_name.lower() for x in ["div. 3", "div. 4"]):
-                points = 0
-            else:
-                points = int(math.ceil(1800.0 / (i + 6)))
+        if "div. 3" in contest_name.lower(): 
+            score_ub = 1000.0
+            slope = 4
+        elif "div. 4" in contest_name.lower():
+            score_ub = 500.0
+            slope = 4
+        else: 
+            score_ub = 1800.0
+            slope = 5
 
+        for i, user_id in enumerate(ranklist):
+            points = int(math.ceil(score_ub / (i + 1 + slope)))
             batch.append((user_id, id, rank[user_id], points))
 
         league = await league_db.get_current_season("BPL")
