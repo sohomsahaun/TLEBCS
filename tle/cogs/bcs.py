@@ -393,7 +393,7 @@ class BCS(commands.Cog):
         for coder in res["result"]["rows"]:
             if coder["party"]["participantType"] not in [
                 "CONTESTANT",
-                "OUT_OF_COMPETITION"
+                "OUT_OF_COMPETITION",
             ]:
                 continue
             if coder["party"]["ghost"]:
@@ -405,7 +405,7 @@ class BCS(commands.Cog):
             participated.append(handle_to_id[handle])
             rank[participated[-1]] = rankcount
             id_to_handle[participated[-1]] = handle
-            if coder["party"]["participantType"]  == "CONTESTANT":
+            if coder["party"]["participantType"] == "CONTESTANT":
                 grifters.append(handle_to_id[handle])
 
         await self.cf_update(participated, rank, contest_id, contest_name)
@@ -494,7 +494,7 @@ class BCS(commands.Cog):
         for coder in res["result"]["rows"]:
             if coder["party"]["participantType"] not in [
                 "CONTESTANT",
-                "OUT_OF_COMPETITION"
+                "OUT_OF_COMPETITION",
             ]:
                 continue
             if coder["party"]["ghost"]:
@@ -695,7 +695,7 @@ class BCS(commands.Cog):
         if member3 != None:
             await self._gift(ctx.channel, member3, 15)
 
-    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, 'Contest Manager')
+    @commands.has_any_role(TLE_ADMIN, TLE_MODERATOR, "Contest Manager")
     @bcs.command(brief="add vjudge ssc ranklist to league")
     async def update_ssc_result(self, ctx, contest_id: int, *, exclude: str = ""):
         if ctx.guild.id != GUILD_ID:
@@ -738,7 +738,7 @@ class BCS(commands.Cog):
                 continue
 
             arank += 1
-            add = math.ceil(500.0 / (arank + 4))
+            add = math.ceil(1000.0 / (arank + 4))
             batch.append((user_id, id, user["rank"], add))
         league = await league_db.get_current_season("BPL")
         await league_db.add_contest_results(batch, league["season"], league["type"])
@@ -976,10 +976,14 @@ class BCS(commands.Cog):
             if not (uni or cf_handle or vjudge_handle):
                 continue
 
-            if not cf_handle: cf_handle = "N/A"
-            if not vjudge_handle: vjudge_handle = "N/A"
-            if not uni: uni = "N/A"
-            if not cf_rating: cf_rating = "N/A"
+            if not cf_handle:
+                cf_handle = "N/A"
+            if not vjudge_handle:
+                vjudge_handle = "N/A"
+            if not uni:
+                uni = "N/A"
+            if not cf_rating:
+                cf_rating = "N/A"
             batch.append((member.id, name, cf_handle, vjudge_handle, uni, cf_rating))
 
         await league_db.add_contestants(batch)
@@ -1004,11 +1008,15 @@ class BCS(commands.Cog):
 
         if not (uni or cf_handle or vjudge_handle):
             return
-        
-        if not cf_handle: cf_handle = "N/A"
-        if not vjudge_handle: vjudge_handle = "N/A"
-        if not uni: uni = "N/A"
-        if not cf_rating: cf_rating = "N/A"
+
+        if not cf_handle:
+            cf_handle = "N/A"
+        if not vjudge_handle:
+            vjudge_handle = "N/A"
+        if not uni:
+            uni = "N/A"
+        if not cf_rating:
+            cf_rating = "N/A"
 
         await league_db.add_contestant(
             member.id, name, cf_handle, vjudge_handle, uni, cf_rating
@@ -1068,7 +1076,7 @@ class BCS(commands.Cog):
         for contestant_id, points, rank in ranklist:
             # if contestant_id not in contestants:
             #     print("missing:", contestant_id, member)
-            #     continue  
+            #     continue
             #  NOT NEEDED, TO BE REMOVED
             name = contestants[contestant_id]["name"]
             uni = contestants[contestant_id]["university"]
@@ -1079,8 +1087,11 @@ class BCS(commands.Cog):
 
         discord_file = get_leaderboard_image(leaderboard_ranklist)
         leaderboard_url = "https://therealbcs.com/bpl?tab=leaderboard"
-        
-        embed = discord.Embed(title=f"Top 15 - BPL Season {season - 3}", description="Full Leaderboard: https://therealbcs.com/bpl?tab=leaderboard")
+
+        embed = discord.Embed(
+            title=f"Top 15 - BPL Season {season - 3}",
+            description="Full Leaderboard: https://therealbcs.com/bpl?tab=leaderboard",
+        )
         # embed.set_author(name=f"Full leaderboard: {leaderboard_url}", url=leaderboard_url)
         embed.set_image(url="attachment://leaderboard.png")
         embed.set_footer(
@@ -1142,13 +1153,13 @@ class BCS(commands.Cog):
             ranklist.append(user_id)
 
         batch = []
-        if "div. 3" in contest_name.lower(): 
+        if "div. 3" in contest_name.lower():
             score_ub = 1000.0
             slope = 4
         elif "div. 4" in contest_name.lower():
             score_ub = 500.0
             slope = 4
-        else: 
+        else:
             score_ub = 1800.0
             slope = 5
 
