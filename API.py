@@ -188,12 +188,7 @@ async def get_cf_contests():
             return []
 
         contests = data["result"]
-        # return contests having id >= 1975
-        contests = [
-            contest
-            for contest in contests
-            if contest["id"] >= 1975 and contest["phase"] == "FINISHED"
-        ]
+        contests = [contest for contest in contests if contest["phase"] == "FINISHED"]
         # sort contests by id in descending order
         contests.sort(key=lambda x: x["id"], reverse=True)
         return contests
