@@ -213,8 +213,6 @@ async def get_cf_contests():
 async def get_cf_contest_standings(
     contestId: int, forceRefresh: Optional[bool] = False
 ):
-    if contestId < 1975:
-        return {"details": "Need contest id >= 1975"}
     try:
         if not forceRefresh:
             # Check if standings are already in the DB
