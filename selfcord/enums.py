@@ -279,6 +279,9 @@ class FriendFlags(Enum):
 
     @classmethod
     def _from_dict(cls, data):
+        if data is None:
+            return cls.noone
+        
         all = data.get('all')
         mutual_guilds = data.get('mutual_guilds')
         mutual_friends = data.get('mutual_friends')
