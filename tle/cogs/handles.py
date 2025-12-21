@@ -642,37 +642,10 @@ class Handles(commands.Cog):
             plural = 's' if len(missing_roles) > 1 else ''
             raise HandleCogError(f'Role{plural} for rank{plural} {roles_str} not present in the server')
 
-        # Rate limit: Discord allows 50 role modifications per 10 seconds per guild
-        # We'll be conservative: 1 request per 0.25 seconds (40 per 10 seconds)
-        RATE_LIMIT_DELAY = 0.25
-        MAX_RETRIES = 3
-        
         for member, user in zip(members, users):
             role_to_assign = None if user.rank == cf.UNRATED_RANK else rank2role[user.rank.title]
-            
-            # Retry logic for rate limit errors
-            for attempt in range(MAX_RETRIES):
-                try:
-                    await self.update_member_rank_role(member, role_to_assign,
-                                                       reason='Codeforces rank update')
-                    break
-                except discord.HTTPException as e:
-                    if e.status == 429:  # Rate limited
-                        if attempt < MAX_RETRIES - 1:
-                            # Use exponential backoff: 1s, 2s, 4s
-                            retry_after = (2 ** attempt) * 1.0
-                            self.logger.warning(f'Rate limited updating {member.display_name}, retrying after {retry_after:.2f}s (attempt {attempt + 1}/{MAX_RETRIES})')
-                            await asyncio.sleep(retry_after)
-                            continue
-                        else:
-                            self.logger.error(f'Failed to update {member.display_name} after {MAX_RETRIES} attempts: {e}')
-                            raise
-                    else:
-                        # Non-rate-limit error, re-raise immediately
-                        raise
-            
-            # Small delay between requests to avoid hitting rate limits
-            await asyncio.sleep(RATE_LIMIT_DELAY)
+            await self.update_member_rank_role(member, role_to_assign,
+                                               reason='Codeforces rank update')
 
     @staticmethod
     def _make_rankup_embeds(guild, contest, change_by_handle):
@@ -760,17 +733,8 @@ class Handles(commands.Cog):
     @commands.has_any_role(constants.TLE_ADMIN, constants.TLE_MODERATOR)
     async def now(self, ctx):
         """Updates Codeforces rank roles for every member in this server."""
-        try:
-            await ctx.send('Updating roles... This may take a while for large servers.')
-        except Exception:
-            pass  # If we can't send the message, continue anyway
-        
-        try:
-            await self._update_ranks_all(ctx.guild)
-            await ctx.send(embed=discord_common.embed_success('Roles updated successfully.'))
-        except Exception as e:
-            self.logger.error(f'Error updating roles: {e}', exc_info=True)
-            raise
+        await self._update_ranks_all(ctx.guild)
+        await ctx.send(embed=discord_common.embed_success('Roles updated successfully.'))
 
     @roleupdate.command(brief='Enable or disable auto role updates',
                         usage='on|off')
