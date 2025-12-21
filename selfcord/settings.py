@@ -112,7 +112,14 @@ class Settings:
         self.disable_games_tab = data.get('disable_games_tab')
         self.enable_tts_command = data.get('enable_tts_command')
         self.explicit_content_filter = try_enum(UserContentFilter, data.get('explicit_content_filter'))
-        self.friend_source_flags = FriendFlags._from_dict(data.get('friend_source_flags'))
+        friend_source_flags_data = data.get('friend_source_flags')
+        if friend_source_flags_data is None:
+            self.friend_source_flags = FriendFlags.noone
+        else:
+            try:
+                self.friend_source_flags = FriendFlags._from_dict(friend_source_flags_data)
+            except (AttributeError, TypeError):
+                self.friend_source_flags = FriendFlags.noone
         self.gif_auto_play = data.get('gif_auto_play')
         self.guild_folders = [GuildFolder(data=folder, state=state) for folder in data.get('guild_folders', [])]
         self.guild_positions = list(filter(None, map(self._get_guild, data.get('guild_positions', []))))
