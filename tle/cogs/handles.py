@@ -838,6 +838,81 @@ class Handles(commands.Cog):
     async def cog_command_error(self, ctx, error):
         pass
 
+    @handle.command(brief='Refresh user ratings cache from Codeforces')
+    @commands.has_any_role(constants.TLE_ADMIN, constants.TLE_MODERATOR)
+    async def refresh(self, ctx):
+        """Fetches current ratings for all registered handles from Codeforces API and updates the cache.
+        This is useful for updating ratings for users who were identified months ago and haven't
+        participated in recent contests.
+        
+        Usage: ;handle ;handle refresh"""
+        try:
+            await ctx.send('Refreshing ratings from Codeforces... This may take a while.')
+        except Exception as e:
+            self.logger.error(f'Error in refresh initial message: {e}')
+            raise
+        
+        # Get all handles from the database
+        user_id_handle_pairs = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
+        if not user_id_handle_pairs:
+            raise HandleCogError('No handles found in database.')
+        
+        handles = [handle for _, handle in user_id_handle_pairs]
+        unique_handles = list(set(handles))  # Remove duplicates
+        
+        updated_count = 0
+        failed_count = 0
+        failed_handles = []
+        
+        # Process handles in chunks to avoid API rate limits
+        # Codeforces API can handle multiple handles per request, but we'll use chunks
+        # to be safe and provide progress updates
+        chunk_size = 100
+        total_chunks = math.ceil(len(unique_handles) / chunk_size)
+        
+        for chunk_idx, handle_chunk in enumerate(paginator.chunkify(unique_handles, chunk_size), 1):
+            try:
+                users = await cf.user.info(handles=handle_chunk)
+                for user in users:
+                    cf_common.user_db.cache_cf_user(user)
+                    updated_count += 1
+            except cf.HandleNotFoundError as e:
+                self.logger.warning(f'Handle not found: {e.handle}')
+                failed_count += 1
+                failed_handles.append(e.handle)
+            except Exception as e:
+                self.logger.error(f'Error updating handles chunk {chunk_idx}: {e}')
+                # Try to update individual handles in the chunk if batch fails
+                for handle in handle_chunk:
+                    try:
+                        users = await cf.user.info(handles=[handle])
+                        if users:
+                            cf_common.user_db.cache_cf_user(users[0])
+                            updated_count += 1
+                        else:
+                            failed_count += 1
+                            failed_handles.append(handle)
+                    except Exception:
+                        failed_count += 1
+                        failed_handles.append(handle)
+            
+            # Progress update every 10 chunks or at the end
+            if chunk_idx % 10 == 0 or chunk_idx == total_chunks:
+                await ctx.send(f'Progress: {chunk_idx}/{total_chunks} chunks processed, '
+                              f'{updated_count} handles updated so far...')
+        
+        result_msg = f'Rating refresh complete!\n'
+        result_msg += f'✓ Successfully updated: {updated_count} handles\n'
+        if failed_count > 0:
+            result_msg += f'✗ Failed to update: {failed_count} handles\n'
+            if len(failed_handles) <= 10:
+                result_msg += f'Failed handles: {", ".join(failed_handles)}'
+            else:
+                result_msg += f'First 10 failed handles: {", ".join(failed_handles[:10])}'
+        
+        embed = discord_common.embed_success(result_msg)
+        await ctx.send(embed=embed)
+
     # BCS EXTENSION
     async def single_user_update(self, member: discord.Member):
         role = [role for role in member.roles if role.id in constants.ALLOWED_ROLES]
