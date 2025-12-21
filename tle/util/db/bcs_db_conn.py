@@ -4,38 +4,127 @@ import asyncio
 from google.cloud import firestore
 from google.oauth2 import service_account
 from functools import wraps
+from google.api_core import exceptions as gcp_exceptions
 
 # Initialize Firestore client globally
 cred = service_account.Credentials.from_service_account_file("therealbcs-firebase.json")
 client = firestore.AsyncClient(credentials=cred)
 
+# Cache connection status to avoid repeated checks
+_connection_status_cache = {"status": None, "last_check": 0, "cache_duration": 30}
+_connection_check_lock = asyncio.Lock()
+
 
 async def check_firestore_connection():
-    try:
-        # Attempt to read a document from a test collection
-        doc_ref = client.collection("test_connection").document("connection_check")
-        await asyncio.wait_for(doc_ref.set({"check": True}), timeout=2)
-        doc = await asyncio.wait_for(doc_ref.get(), timeout=2)
-        return doc.exists
-    except asyncio.TimeoutError:
-        print("Firestore connection check timed out.")
-        return False
-    except Exception as e:
-        print(f"Error checking Firestore connection: {e}")
-        return False
+    """Check Firestore connection with caching and rate limit handling."""
+    async with _connection_check_lock:
+        current_time = time.time()
+        # Use cached status if it's recent (within cache_duration seconds)
+        if (_connection_status_cache["status"] is not None and 
+            current_time - _connection_status_cache["last_check"] < _connection_status_cache["cache_duration"]):
+            return _connection_status_cache["status"]
+        
+        try:
+            # Only do a read operation (no write) to avoid quota issues
+            # Try to read from a collection that should exist
+            doc_ref = client.collection("league_contestants").limit(1)
+            await asyncio.wait_for(doc_ref.get(), timeout=2)
+            _connection_status_cache["status"] = True
+            _connection_status_cache["last_check"] = current_time
+            return True
+        except asyncio.TimeoutError:
+            print("Firestore connection check timed out.")
+            _connection_status_cache["status"] = False
+            _connection_status_cache["last_check"] = current_time
+            return False
+        except gcp_exceptions.ResourceExhausted as e:
+            # Handle 429 Quota exceeded errors specifically
+            error_str = str(e)
+            if "429" in error_str or "quota" in error_str.lower() or "Quota exceeded" in error_str:
+                print(f"Firestore quota exceeded. Waiting before retry...")
+                _connection_status_cache["status"] = False
+                _connection_status_cache["last_check"] = current_time
+                return False
+            raise
+        except Exception as e:
+            error_str = str(e)
+            if "429" in error_str or "quota" in error_str.lower() or "Quota exceeded" in error_str:
+                print(f"Firestore quota exceeded: {e}")
+                _connection_status_cache["status"] = False
+                _connection_status_cache["last_check"] = current_time
+                return False
+            print(f"Error checking Firestore connection: {e}")
+            _connection_status_cache["status"] = False
+            _connection_status_cache["last_check"] = current_time
+            return False
 
 
 async def wait_for_firestore_connection():
+    """Wait for Firestore connection with exponential backoff for quota errors."""
+    max_retries = 10
+    base_delay = 1.0
+    max_delay = 60.0
+    retry_count = 0
+    
     while not await check_firestore_connection():
-        print("Waiting for Firestore connection...")
-        await asyncio.sleep(0.3)
+        if retry_count >= max_retries:
+            print(f"Firestore connection failed after {max_retries} retries. Continuing anyway...")
+            break
+        
+        # Exponential backoff: 1s, 2s, 4s, 8s, 16s, 32s, 60s (capped)
+        delay = min(base_delay * (2 ** retry_count), max_delay)
+        print(f"Waiting for Firestore connection... (retry {retry_count + 1}/{max_retries}, waiting {delay:.1f}s)")
+        await asyncio.sleep(delay)
+        retry_count += 1
 
 
-# Wrapper function to ensure Firestore connection
+# Wrapper function to ensure Firestore connection and handle rate limits
 def ensure_firestore_connection(func):
     @wraps(func)
     async def wrapper(*args, **kwargs):
         await wait_for_firestore_connection()
+        
+        # Retry logic for quota/rate limit errors
+        max_retries = 3
+        base_delay = 2.0
+        
+        for attempt in range(max_retries):
+            try:
+                return await func(*args, **kwargs)
+            except gcp_exceptions.ResourceExhausted as e:
+                error_str = str(e)
+                if ("429" in error_str or "quota" in error_str.lower() or 
+                    "Quota exceeded" in error_str or "RESOURCE_EXHAUSTED" in error_str):
+                    if attempt < max_retries - 1:
+                        # Exponential backoff: 2s, 4s, 8s
+                        delay = base_delay * (2 ** attempt)
+                        print(f"Firestore quota exceeded in {func.__name__}, retrying after {delay:.1f}s (attempt {attempt + 1}/{max_retries})")
+                        await asyncio.sleep(delay)
+                        # Invalidate connection cache to force recheck
+                        _connection_status_cache["status"] = None
+                        continue
+                    else:
+                        print(f"Firestore quota exceeded in {func.__name__} after {max_retries} attempts")
+                        raise
+                else:
+                    raise
+            except Exception as e:
+                error_str = str(e)
+                # Check for 429 in any exception message
+                if "429" in error_str or "quota" in error_str.lower() or "Quota exceeded" in error_str:
+                    if attempt < max_retries - 1:
+                        delay = base_delay * (2 ** attempt)
+                        print(f"Firestore quota error in {func.__name__}, retrying after {delay:.1f}s (attempt {attempt + 1}/{max_retries})")
+                        await asyncio.sleep(delay)
+                        _connection_status_cache["status"] = None
+                        continue
+                    else:
+                        print(f"Firestore quota error in {func.__name__} after {max_retries} attempts")
+                        raise
+                else:
+                    raise
+        
+        # Should not reach here, but just in case
         return await func(*args, **kwargs)
 
     return wrapper
