@@ -79,6 +79,12 @@ class Meta(commands.Cog):
         await message.edit(content=f'REST API latency: {int(duration)}ms\n'
                                    f'Gateway API latency: {int(self.bot.latency * 1000)}ms')
 
+    @commands.command(brief='Show the BCS privacy policy')
+    async def privacy(self, ctx):
+        """Replies with a link to the BCS privacy policy."""
+        await ctx.send('BCS privacy policy: <https://therealbcs.com/privacy>\n'
+                       'It explains what data the bot stores, why, and how to have it deleted.')
+
     @meta.command(brief='Get git information')
     async def git(self, ctx):
         """Replies with git information."""
