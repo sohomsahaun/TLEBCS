@@ -169,7 +169,7 @@ class CodeforcesApiError(commands.CommandError):
 class TrueApiError(CodeforcesApiError):
     """An error originating from a valid response of the API."""
     def __init__(self, comment, message=None):
-        super().__init__(message)
+        super().__init__(message or f'Codeforces API error: {comment}')
         self.comment = comment
 
 
@@ -256,18 +256,23 @@ def cf_ratelimit(f):
 
 
 @cf_ratelimit
-async def _query_api(path, data=None):
+async def _query_api(path, data=None, *, method='POST'):
     url = API_BASE_URL + path
     try:
         logger.info(f'Querying CF API at {url} with {data}')
         # Explicitly state encoding (though aiohttp accepts gzip by default)
         headers = {'Accept-Encoding': 'gzip'}
-        async with _session.post(url, data=data, headers=headers) as resp:
+        if method.upper() == 'GET':
+            req = _session.get(url, params=data, headers=headers)
+        else:
+            req = _session.post(url, data=data, headers=headers)
+        async with req as resp:
             try:
                 respjson = await resp.json()
             except aiohttp.ContentTypeError:
                 logger.warning(f'CF API did not respond with JSON, status {resp.status}.')
-                raise CodeforcesApiError
+                raise CodeforcesApiError(
+                    f'Codeforces API did not respond with JSON, status {resp.status}.')
             if resp.status == 200:
                 return respjson['result']
             comment = f'HTTP Error {resp.status}, {respjson.get("comment")}'
@@ -305,19 +310,14 @@ class contest:
     @staticmethod
     async def standings(*, contest_id, from_=None, count=None, handles=None, room=None,
                         show_unofficial=None):
+        # Codeforces only serves standings via an anonymous GET with the contestId
+        # parameter. The optional parameters (from, count, handles, room,
+        # showUnofficial) are rejected for regular contests, so they are deliberately
+        # ignored here. Gym/mashup standings require an authenticated request, which
+        # this bot does not use.
         params = {'contestId': contest_id}
-        if from_ is not None:
-            params['from'] = from_
-        if count is not None:
-            params['count'] = count
-        if handles is not None:
-            params['handles'] = ';'.join(handles)
-        if room is not None:
-            params['room'] = room
-        if show_unofficial is not None:
-            params['showUnofficial'] = _bool_to_str(show_unofficial)
         try:
-            resp = await _query_api('contest.standings', params)
+            resp = await _query_api('contest.standings', params, method='GET')
         except TrueApiError as e:
             if 'not found' in e.comment:
                 raise ContestNotFoundError(e.comment, contest_id)

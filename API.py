@@ -222,7 +222,7 @@ async def get_cf_contest_standings(
 
         # Fetch standings from Codeforces API
         response = requests.get(
-            f"https://codeforces.com/api/contest.standings?contestId={contestId}&from=1&showUnofficial=false"
+            f"https://codeforces.com/api/contest.standings?contestId={contestId}"
         )
         data = response.json()
         if data["status"] != "OK":

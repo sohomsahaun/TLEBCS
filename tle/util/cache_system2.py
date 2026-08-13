@@ -331,8 +331,9 @@ class ProblemsetCache:
 
     async def _fetch_for_contest(self, contest_id):
         try:
-            _, problemset, _ = await cf.contest.standings(contest_id=contest_id, from_=1,
-                                                          count=1)
+            # Regular contest standings can no longer be paged (from_/count are rejected
+            # by the CF API), so we fetch the full standings and take the problems.
+            _, problemset, _ = await cf.contest.standings(contest_id=contest_id)
         except cf.CodeforcesApiError as er:
             self.logger.warning(f'Problemset fetch failed for contest {contest_id}. {er!r}')
             problemset = []

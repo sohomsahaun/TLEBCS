@@ -375,9 +375,12 @@ class BCS(commands.Cog):
     async def contest_update(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
-        # unofficial participants
-        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true"
+        # Official standings only: Codeforces no longer serves unofficial standings
+        # for regular contests via the API.
+        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}"
         res = requests.get(url).json()
+        if res.get("status") != "OK":
+            raise commands.CommandError(f"Codeforces API error: {res.get('comment')}")
 
         coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
         handle_to_id = {}
@@ -476,9 +479,11 @@ class BCS(commands.Cog):
     async def contest_update2(self, ctx, contest_id: int, *, contest_name):
         if ctx.guild.id != GUILD_ID:
             return
-        # unofficial participants
-        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}&showUnofficial=true"
+        # Official standings only.
+        url = f"https://codeforces.com/api/contest.standings?contestId={contest_id}"
         res = requests.get(url).json()
+        if res.get("status") != "OK":
+            raise commands.CommandError(f"Codeforces API error: {res.get('comment')}")
 
         coders = cf_common.user_db.get_handles_for_guild(ctx.guild.id)
         handle_to_id = {}
